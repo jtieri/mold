@@ -1,0 +1,73 @@
+# {{.ProjectName}}
+{{if .Description}}
+## What This Is
+{{.Description}}
+{{end}}
+## Current Status
+**Phase**: Planning
+**Last Updated**: {{.Date}}
+
+## Architecture
+{{- if eq .TechStack "go"}}
+- **Language**: Go
+- **Build**: go build ./...
+- **Test**: go test ./...
+{{- else if eq .TechStack "rust"}}
+- **Language**: Rust
+- **Build**: cargo build
+- **Test**: cargo test
+{{- else if eq .TechStack "next"}}
+- **Frontend**: Next.js, TypeScript, Tailwind
+- **Build**: npm run build
+- **Test**: npm run test
+{{- else}}
+- **Stack**: [Define your stack here]
+{{- end}}
+
+## Key Commands
+```bash
+{{- if eq .TechStack "go"}}
+go build ./...    # Build
+go test ./...     # Test
+go vet ./...      # Vet
+{{- else if eq .TechStack "rust"}}
+cargo build       # Build
+cargo test        # Test
+cargo clippy      # Lint
+{{- else if eq .TechStack "next"}}
+npm run dev       # Dev server
+npm run build     # Production build
+npm run test      # Tests
+npm run lint      # Lint
+{{- else}}
+# Add your build/test commands here
+{{- end}}
+```
+
+## Coding Conventions
+{{- if eq .TechStack "go"}}
+- Follow Uber Go Style Guide
+- Use goimports for imports
+- Error wrapping with %w
+- Table-driven tests
+{{- else if eq .TechStack "rust"}}
+- Use rustfmt for formatting
+- Use clippy for linting
+- Prefer Result over unwrap/expect
+{{- else if eq .TechStack "next"}}
+- Components: PascalCase, one per file
+- Functions/hooks: camelCase
+- Files: kebab-case
+{{- else}}
+- [Define your conventions here]
+{{- end}}
+
+## Things to NEVER Do
+- Never commit secrets or API keys
+- Never skip tests before committing
+
+## Current Sprint
+See docs/TODO.md for active tasks.
+
+## Known Issues / Gotchas
+- [List any quirks, workarounds, or things that surprised you]

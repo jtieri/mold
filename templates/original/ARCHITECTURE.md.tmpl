@@ -1,0 +1,205 @@
+# Architecture: {{.ProjectName}}
+{{if .Description}}
+> {{.Description}}
+{{end}}
+## Overview
+
+<!-- Describe the project's purpose in 2-3 sentences. What problem does it solve?
+     Who are the intended users? What makes this approach different? -->
+
+This project is a [type of application] that [primary purpose].
+
+## Directory Structure
+
+```
+{{.ProjectName}}/
+{{- if eq .TechStack "go"}}
+├── cmd/                  # Application entrypoints
+│   └── {{.ProjectName}}/  # Main binary
+├── internal/             # Private application code
+│   ├── config/           # Configuration loading
+│   ├── handler/          # Request handlers / CLI commands
+│   └── service/          # Business logic
+├── pkg/                  # Public library code (if any)
+├── go.mod
+├── go.sum
+└── Makefile
+{{- else if eq .TechStack "rust"}}
+├── src/
+│   ├── main.rs           # Application entrypoint
+│   ├── lib.rs            # Library root (if applicable)
+│   ├── config/           # Configuration
+│   └── modules/          # Feature modules
+├── tests/                # Integration tests
+├── Cargo.toml
+└── Cargo.lock
+{{- else if eq .TechStack "next"}}
+├── src/
+│   ├── app/              # App Router pages and layouts
+│   ├── components/       # Reusable UI components
+│   │   ├── ui/           # Primitive/base components
+│   │   └── features/     # Feature-specific components
+│   ├── lib/              # Utilities and helpers
+│   ├── hooks/            # Custom React hooks
+│   └── types/            # TypeScript type definitions
+├── public/               # Static assets
+├── package.json
+└── tsconfig.json
+{{- else}}
+├── src/                  # Source code
+├── tests/                # Test files
+├── docs/                 # Documentation
+└── Makefile
+{{- end}}
+```
+
+<!-- Update the tree above to match your actual project layout.
+     Focus on directories that a new contributor needs to understand. -->
+
+## Key Abstractions
+
+<!-- List the 3-5 most important types, interfaces, or modules.
+     For each, explain its role and why it exists. -->
+
+{{- if eq .TechStack "go"}}
+
+| Package | Purpose |
+|---------|---------|
+| `cmd/{{.ProjectName}}` | CLI entrypoint; parses flags and delegates to internal packages |
+| `internal/service` | Core business logic; no I/O dependencies |
+| `internal/handler` | Translates external input (HTTP, CLI) into service calls |
+| `internal/config` | Loads and validates configuration from env/files |
+{{- else if eq .TechStack "rust"}}
+
+| Module | Purpose |
+|--------|---------|
+| `main` | Application entrypoint and CLI argument parsing |
+| `config` | Configuration loading and validation |
+| `modules::*` | Feature-specific logic organized by domain |
+| `lib` | Shared types and traits used across modules |
+{{- else if eq .TechStack "next"}}
+
+| Directory | Purpose |
+|-----------|---------|
+| `app/` | Route definitions and page components (App Router) |
+| `components/ui/` | Reusable primitives (Button, Input, Modal) |
+| `components/features/` | Feature-specific composed components |
+| `lib/` | API clients, utilities, and shared helpers |
+| `hooks/` | Custom React hooks for shared stateful logic |
+{{- else}}
+
+| Component | Purpose |
+|-----------|---------|
+| `src/core` | Core domain logic |
+| `src/api` | External interface layer |
+| `src/config` | Configuration management |
+{{- end}}
+
+## Data Flow
+
+<!-- Describe how data moves through the system. A request lifecycle,
+     a CLI command flow, or a data pipeline — whatever fits your project. -->
+
+```
+{{- if eq .TechStack "go"}}
+User Input → cmd/ (CLI parsing) → handler/ → service/ (business logic) → output
+{{- else if eq .TechStack "rust"}}
+User Input → main (CLI parsing) → modules (business logic) → output
+{{- else if eq .TechStack "next"}}
+Browser → App Router (page.tsx) → Server Components → API/DB → Client Components → UI
+{{- else}}
+Input → Processing → Output
+{{- end}}
+```
+
+<!-- Replace with an actual flow diagram or description for your project. -->
+
+## Technology Decisions
+
+<!-- Document key technical choices and their rationale. Focus on decisions
+     that a new contributor might question or that affect how code is written. -->
+
+{{- if eq .TechStack "go"}}
+
+| Decision | Rationale |
+|----------|-----------|
+| Go standard library first | Minimize dependencies; use third-party only when stdlib is insufficient |
+| `internal/` package layout | Enforce encapsulation; prevent external imports of implementation details |
+| Table-driven tests | Consistent test structure; easy to add new cases |
+| Error wrapping with `%w` | Preserve error chains for debugging while keeping messages clean |
+{{- else if eq .TechStack "rust"}}
+
+| Decision | Rationale |
+|----------|-----------|
+| Error handling with `thiserror`/`anyhow` | Ergonomic error types with context propagation |
+| Module-per-feature layout | Clear ownership boundaries; each module is self-contained |
+| `clippy` enforced in CI | Catch common mistakes and enforce idiomatic Rust |
+{{- else if eq .TechStack "next"}}
+
+| Decision | Rationale |
+|----------|-----------|
+| App Router (not Pages) | Server Components by default; better data fetching patterns |
+| TypeScript strict mode | Catch type errors at compile time; better IDE support |
+| Server Components first | Minimize client JS bundle; fetch data closer to the source |
+| Tailwind CSS | Utility-first styling; consistent design without CSS module overhead |
+{{- else}}
+
+| Decision | Rationale |
+|----------|-----------|
+| [Technology choice] | [Why this was chosen over alternatives] |
+| [Architecture pattern] | [What problem it solves] |
+{{- end}}
+
+## Build & Deployment
+
+{{- if eq .TechStack "go"}}
+
+```bash
+make build        # Build binary to bin/
+make test         # Run all tests
+make lint         # Run go vet + staticcheck
+make run          # Build and run
+```
+
+- **Binary output**: `bin/{{.ProjectName}}`
+- **Minimum Go version**: see go.mod
+- **CI**: GitHub Actions (see .github/workflows/)
+{{- else if eq .TechStack "rust"}}
+
+```bash
+cargo build            # Debug build
+cargo build --release  # Release build
+cargo test             # Run all tests
+cargo clippy           # Lint
+```
+
+- **Binary output**: `target/release/{{.ProjectName}}`
+- **Minimum Rust edition**: see Cargo.toml
+- **CI**: GitHub Actions (see .github/workflows/)
+{{- else if eq .TechStack "next"}}
+
+```bash
+npm run dev       # Development server (http://localhost:3000)
+npm run build     # Production build
+npm run start     # Start production server
+npm run lint      # ESLint
+npm run test      # Run tests
+```
+
+- **Deployment target**: Vercel (recommended) or any Node.js hosting
+- **Node.js version**: see package.json engines field
+- **CI**: GitHub Actions (see .github/workflows/)
+{{- else}}
+
+```bash
+# Add your build and deployment commands here
+make build
+make test
+```
+{{- end}}
+
+---
+
+*This file provides high-level context for AI tools and new contributors.
+Keep it updated as the architecture evolves. Focus on "why" over "what" —
+the code itself shows what, but not the reasoning behind decisions.*

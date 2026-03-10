@@ -1,0 +1,27 @@
+# Aider ignore file for {{.ProjectName}}
+# Patterns here will be excluded from aider's file context
+
+# Build artifacts
+{{- if eq .TechStack "go"}}
+bin/
+vendor/
+{{- else if eq .TechStack "rust"}}
+target/
+{{- else if eq .TechStack "next"}}
+.next/
+node_modules/
+{{- end}}
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.local

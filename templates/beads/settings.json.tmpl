@@ -1,0 +1,63 @@
+{
+  "permissions": {
+    "allow": [
+{{- if eq .TechStack "go"}}
+      "Bash(go build *)",
+      "Bash(go test *)",
+      "Bash(go run *)",
+      "Bash(go vet *)",
+      "Bash(go mod *)",
+      "Bash(make *)",
+{{- else if eq .TechStack "rust"}}
+      "Bash(cargo *)",
+      "Bash(rustup *)",
+{{- else if eq .TechStack "next"}}
+      "Bash(npm run *)",
+      "Bash(npx *)",
+{{- else}}
+      "Bash(make *)",
+{{- end}}
+      "Bash(bd *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git branch *)",
+      "Bash(git checkout *)",
+      "Bash(git pull)",
+      "Bash(git push)",
+      "Bash(ls *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Edit(**)",
+      "Read(**)"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(sudo *)",
+      "Bash(curl * | bash)",
+      "Bash(wget * | bash)"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -d .beads ]; then echo 'Beads ready:' && bd ready --json 2>/dev/null | head -5 || true; fi"
+          }
+        ]
+      }
+    ]
+  },
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"]
+    }
+  }
+}

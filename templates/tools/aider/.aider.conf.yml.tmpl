@@ -1,0 +1,33 @@
+# Aider configuration for {{.ProjectName}}
+# See https://aider.chat/docs/config/ayr.html
+
+# Model settings
+# model: claude-sonnet-4-20250514
+
+# Auto-commit changes
+auto-commits: true
+
+# Show diffs after changes
+show-diffs: true
+
+# Lint command
+{{- if eq .TechStack "go"}}
+lint-cmd: "go vet ./..."
+{{- else if eq .TechStack "rust"}}
+lint-cmd: "cargo clippy"
+{{- else if eq .TechStack "next"}}
+lint-cmd: "npm run lint"
+{{- else}}
+# lint-cmd: ""
+{{- end}}
+
+# Test command
+{{- if eq .TechStack "go"}}
+test-cmd: "go test ./..."
+{{- else if eq .TechStack "rust"}}
+test-cmd: "cargo test"
+{{- else if eq .TechStack "next"}}
+test-cmd: "npm run test"
+{{- else}}
+# test-cmd: ""
+{{- end}}

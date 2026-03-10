@@ -1,0 +1,43 @@
+# {{.ProjectName}}
+{{if .Description}}
+{{.Description}}
+{{end}}
+## Tech Stack
+{{- if eq .TechStack "go"}}
+- Language: Go
+- Module: {{.GoModule}}
+- Build: `go build ./...`
+- Test: `go test ./...`
+{{- else if eq .TechStack "rust"}}
+- Language: Rust
+- Build: `cargo build`
+- Test: `cargo test`
+{{- else if eq .TechStack "next"}}
+- Framework: Next.js, TypeScript, Tailwind CSS
+- Build: `npm run build`
+- Test: `npm run test`
+{{- else}}
+- Stack: Define your stack here
+{{- end}}
+
+## Conventions
+{{- if eq .TechStack "go"}}
+- Follow Uber Go Style Guide
+- Use goimports for imports
+- Error wrapping with %w
+- Table-driven tests
+{{- else if eq .TechStack "rust"}}
+- Use rustfmt for formatting
+- Use clippy for linting
+- Prefer Result over unwrap/expect
+{{- else if eq .TechStack "next"}}
+- Components: PascalCase, one per file
+- Functions/hooks: camelCase
+- Files: kebab-case
+{{- else}}
+- Define your conventions here
+{{- end}}
+
+## Rules
+- Never commit secrets or API keys
+- Never skip tests before committing

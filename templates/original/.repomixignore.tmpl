@@ -1,0 +1,42 @@
+# Common non-code directories
+node_modules/
+.git/
+dist/
+build/
+bin/
+vendor/
+target/
+.next/
+__pycache__/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Repomix output
+.repomix-output.md
+{{- if eq .TechStack "go"}}
+
+# Go-specific
+*.exe
+*.test
+*.out
+{{- else if eq .TechStack "rust"}}
+
+# Rust-specific
+target/
+*.rlib
+{{- else if eq .TechStack "next"}}
+
+# Next.js-specific
+.next/
+out/
+.vercel/
+node_modules/
+{{- end}}

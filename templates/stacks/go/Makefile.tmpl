@@ -1,0 +1,20 @@
+BINARY_NAME={{.ProjectName}}
+BUILD_DIR=bin
+
+.PHONY: build test lint vet clean
+
+build:
+	@mkdir -p $(BUILD_DIR)
+	go build -o $(BUILD_DIR)/$(BINARY_NAME) .
+
+test:
+	go test -race ./...
+
+lint:
+	golangci-lint run ./...
+
+vet:
+	go vet ./...
+
+clean:
+	rm -rf $(BUILD_DIR)

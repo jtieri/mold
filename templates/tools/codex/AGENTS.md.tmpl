@@ -1,0 +1,60 @@
+# {{.ProjectName}}
+{{if .Description}}
+## Overview
+{{.Description}}
+{{end}}
+## Role
+You are an AI coding agent working on {{.ProjectName}}. Follow the conventions and commands below.
+
+## Tech Stack
+{{- if eq .TechStack "go"}}
+- **Language**: Go
+- **Module**: {{.GoModule}}
+{{- else if eq .TechStack "rust"}}
+- **Language**: Rust
+{{- else if eq .TechStack "next"}}
+- **Framework**: Next.js, TypeScript, Tailwind CSS
+{{- else}}
+- **Stack**: See project documentation
+{{- end}}
+
+## Commands
+```bash
+{{- if eq .TechStack "go"}}
+go build ./...    # Build
+go test ./...     # Test
+go vet ./...      # Vet
+{{- else if eq .TechStack "rust"}}
+cargo build       # Build
+cargo test        # Test
+cargo clippy      # Lint
+{{- else if eq .TechStack "next"}}
+npm run build     # Build
+npm run test      # Test
+npm run lint      # Lint
+{{- else}}
+# Add your build/test commands here
+{{- end}}
+```
+
+## Conventions
+{{- if eq .TechStack "go"}}
+- Follow Uber Go Style Guide
+- Use goimports for imports
+- Error wrapping with %w
+- Table-driven tests
+{{- else if eq .TechStack "rust"}}
+- Use rustfmt for formatting
+- Use clippy for linting
+- Prefer Result over unwrap/expect
+{{- else if eq .TechStack "next"}}
+- Components: PascalCase, one per file
+- Functions/hooks: camelCase
+- Files: kebab-case
+{{- else}}
+- Define your conventions here
+{{- end}}
+
+## Restrictions
+- Never commit secrets or API keys
+- Never skip tests before committing

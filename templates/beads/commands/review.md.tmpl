@@ -1,0 +1,18 @@
+Review the current uncommitted changes (run `git diff` to see them).
+
+Evaluate for:
+1. **Correctness** — Does it do what was intended?
+2. **Security** — Any vulnerabilities? Auth bypasses? Exposed secrets?
+3. **Performance** — Any N+1 queries, unnecessary re-renders, missing indexes?
+4. **Type Safety** — Any type issues? Missing error handling?
+5. **Conventions** — Does it follow the patterns in CLAUDE.md?
+6. **Tests** — Is the new code covered?
+
+For any issues found, create bd issues rather than just listing them:
+`bd create "Issue: [description]" -p 1`
+
+Format your review as:
+- Must fix (bd issue created)
+- Should fix (bd issue created)
+- Nice to have
+- Looks good

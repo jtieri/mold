@@ -1,0 +1,17 @@
+Run the project's test suite and analyze results.
+{{- if eq .TechStack "go"}}
+
+Run: `go test -race -v ./...`
+{{- else if eq .TechStack "rust"}}
+
+Run: `cargo test`
+{{- else if eq .TechStack "next"}}
+
+Run: `npm test`
+{{- else}}
+
+Find and run the project's test command.
+{{- end}}
+
+Report: total tests, passed, failed, coverage if available.
+If tests fail, analyze the failures and suggest fixes.

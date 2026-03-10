@@ -1,0 +1,13 @@
+Debug and fix the issue described. Follow this process:
+
+1. Check bd for related issues: `bd list --status open`
+2. If no issue exists, create one: `bd create "Fix: [description]" -p 1`
+3. Claim it: `bd update <id> --status in_progress`
+4. Reproduce: confirm you understand the error/behavior
+5. Locate: find the root cause (not just the symptom)
+6. Plan: describe the fix before implementing
+7. Fix: make the minimal change needed
+8. Verify: run tests to confirm fix works and nothing broke
+9. Commit and close: `bd close <id> --reason "Fixed by [description]"`
+
+Don't change unrelated code. Don't refactor while fixing bugs.

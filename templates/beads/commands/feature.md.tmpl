@@ -1,0 +1,28 @@
+You are implementing a new feature. Follow this process:
+
+## Step 1: Understand
+Read @CLAUDE.md. Check the issue tracker: run `bd ready` to see available work.
+If an issue exists for this feature, claim it: `bd update <id> --status in_progress`
+If not, create one first: `bd create "Feature: [name]" -p 1`
+
+## Step 2: Plan
+Before writing any code:
+1. List every file you will create or modify
+2. Describe your implementation approach in 3-5 sentences
+3. Identify any risks or dependencies
+4. Ask me to confirm the plan before proceeding
+
+## Step 3: Implement (after approval)
+- Work atomically: one logical change at a time
+- Follow all conventions in CLAUDE.md
+- Create bd issues for any bugs or follow-ups discovered: `bd create "..." -p 2`
+
+## Step 4: Test
+- Write or update tests for the feature
+- Run the test suite
+- Fix any failures before declaring done
+
+## Step 5: Complete
+- Run quality checks (build, lint, test)
+- Stage and commit (include .beads/issues.jsonl)
+- Close the bd issue: `bd close <id> --reason "description of what was done"`

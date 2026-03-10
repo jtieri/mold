@@ -1,0 +1,81 @@
+# {{.ProjectName}}
+{{if .Description}}
+## What This Is
+{{.Description}}
+{{end}}
+## Current Status
+**Phase**: Planning
+**Last Updated**: {{.Date}}
+
+## Architecture
+{{- if eq .TechStack "go"}}
+- **Language**: Go
+- **Build**: go build ./...
+- **Test**: go test ./...
+{{- else if eq .TechStack "rust"}}
+- **Language**: Rust
+- **Build**: cargo build
+- **Test**: cargo test
+{{- else if eq .TechStack "next"}}
+- **Frontend**: Next.js, TypeScript, Tailwind
+- **Build**: npm run build
+- **Test**: npm run test
+{{- else}}
+- **Stack**: [Define your stack here]
+{{- end}}
+
+## Key Commands
+```bash
+{{- if eq .TechStack "go"}}
+go build ./...    # Build
+go test ./...     # Test
+go vet ./...      # Vet
+{{- else if eq .TechStack "rust"}}
+cargo build       # Build
+cargo test        # Test
+cargo clippy      # Lint
+{{- else if eq .TechStack "next"}}
+npm run dev       # Dev server
+npm run build     # Production build
+npm run test      # Tests
+npm run lint      # Lint
+{{- else}}
+# Add your build/test commands here
+{{- end}}
+```
+
+## Issue Tracking (Beads)
+This project uses `bd` (Beads) for task tracking. At the start of every session:
+1. Run `bd ready` to see what's available to work on
+2. Claim a task: `bd update <id> --status in_progress`
+3. Create issues for anything discovered: `bd create "description" -p 1`
+4. Close when done: `bd close <id> --reason "what was done"`
+5. At end of session: commit `.beads/issues.jsonl` along with your code
+
+Do NOT use markdown TODOs or inline comments for task tracking. Use `bd` exclusively.
+
+## Coding Conventions
+{{- if eq .TechStack "go"}}
+- Follow Uber Go Style Guide
+- Use goimports for imports
+- Error wrapping with %w
+- Table-driven tests
+{{- else if eq .TechStack "rust"}}
+- Use rustfmt for formatting
+- Use clippy for linting
+- Prefer Result over unwrap/expect
+{{- else if eq .TechStack "next"}}
+- Components: PascalCase, one per file
+- Functions/hooks: camelCase
+- Files: kebab-case
+{{- else}}
+- [Define your conventions here]
+{{- end}}
+
+## Things to NEVER Do
+- Never commit secrets or API keys
+- Never skip tests before committing
+- Never use markdown TODOs — use bd (Beads) for issue tracking
+
+## Known Issues / Gotchas
+- [List any quirks, workarounds, or things that surprised you]
