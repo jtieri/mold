@@ -206,7 +206,7 @@ func checkBeadsCLI(dir string) Check {
 		return Check{
 			Name:    "Beads CLI",
 			Status:  StatusWarn,
-			Message: "bd command not found in PATH -- install: go install github.com/beads-ai/beads-cli/cmd/bd@latest",
+			Message: "bd command not found in PATH -- install: go install github.com/steveyegge/beads/cmd/bd@latest",
 		}
 	}
 	return Check{

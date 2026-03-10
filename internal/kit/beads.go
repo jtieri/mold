@@ -92,14 +92,14 @@ func defaultBdInstall(_ context.Context, projectDir string) error {
 
 	// bd not found — try go install
 	fmt.Println("Beads (bd) not found. Attempting go install...")
-	cmd := exec.Command("go", "install", "github.com/beads-ai/beads-cli/cmd/bd@latest")
+	cmd := exec.Command("go", "install", "github.com/steveyegge/beads/cmd/bd@latest")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "")
 		fmt.Fprintln(os.Stderr, "Could not install Beads automatically.")
-		fmt.Fprintln(os.Stderr, "Install manually: https://github.com/beads-ai/beads-cli")
-		fmt.Fprintln(os.Stderr, "  go install github.com/beads-ai/beads-cli/cmd/bd@latest")
+		fmt.Fprintln(os.Stderr, "Install manually: https://github.com/steveyegge/beads")
+		fmt.Fprintln(os.Stderr, "  go install github.com/steveyegge/beads/cmd/bd@latest")
 		fmt.Fprintln(os.Stderr, "")
 		// Not a fatal error — the project is still usable without bd
 		return nil
