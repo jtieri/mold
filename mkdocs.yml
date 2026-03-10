@@ -1,0 +1,61 @@
+site_name: mold
+site_description: Shape new AI-ready projects from templates
+site_url: https://jtieri.github.io/mold
+repo_url: https://github.com/jtieri/mold
+repo_name: jtieri/mold
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: deep purple
+      accent: purple
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: deep purple
+      accent: purple
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Commands:
+      - mold new: commands/new.md
+      - mold init: commands/init.md
+      - mold config: commands/config.md
+      - mold kit: commands/kit.md
+      - mold doctor: commands/doctor.md
+      - mold upgrade: commands/upgrade.md
+      - mold completion: commands/completion.md
+  - Concepts:
+      - Kits: concepts/kits.md
+      - Stacks: concepts/stacks.md
+      - AI Tools: concepts/ai-tools.md
+  - Configuration: configuration.md
+  - Contributing: contributing.md

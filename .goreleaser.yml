@@ -1,0 +1,60 @@
+version: 2
+
+project_name: mold
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - main: ./cmd/mold
+    binary: mold
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X github.com/jtieri/mold/internal/cli.version={{.Version}}
+
+archives:
+  - format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - README.md
+      - LICENSE
+      - man/*.1
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+
+brews:
+  - repository:
+      owner: jtieri
+      name: homebrew-tap
+    name: mold
+    homepage: "https://github.com/jtieri/mold"
+    description: "AI project scaffolder CLI"
+    license: "MIT"
+    install: |
+      bin.install "mold"
+      man1.install Dir["man/*.1"] if Dir.exist?("man")
+    test: |
+      system "#{bin}/mold", "version"
