@@ -10,7 +10,7 @@ Setting up a new project for AI-assisted development means creating instruction 
 
 - **8 AI tools supported** -- Claude Code, Codex, Cursor, Cline, Windsurf, Copilot, Aider, Gemini
 - **Stack templates** -- Go, Rust, Next.js starter files, or bare for no opinions
-- **Two built-in kits** -- Original (markdown TODO tracking) and Beads (git-backed issue tracking)
+- **Three built-in kits** -- Original (markdown TODO tracking), Beads (git-backed issue tracking), and Forge (product lifecycle orchestration)
 - **Single binary** -- templates are embedded, no runtime dependencies
 
 ## Quick start

@@ -1,0 +1,34 @@
+# Session Start — Begin Work Session
+
+Run this at the start of every work session to restore context and pick up where you left off.
+
+## Instructions
+
+1. **Restore project context:**
+   - Read `CLAUDE.md` for project instructions
+   - Read `forge/FORGE.md` for current lifecycle stage and progress
+
+2. **Check current stage artifacts:**
+   - Read the README and key files for the current stage
+   - Review any in-progress work from the last session
+
+{{- if .UseBeads}}
+3. **Check issue tracker:**
+   - Run `bd ready` to see available work items
+   - Run `bd list --status in_progress` to see what was left in progress
+   - Show the top 3-5 ready issues to the user
+   - Ask which one to start, or suggest the highest priority
+   - Claim the chosen task: `bd update <id> --status in_progress`
+{{- else}}
+3. **Check task status:**
+   - Review `forge/05-development/sprint-backlog.md` for current tasks
+   - Ask the user what they want to work on
+{{- end}}
+
+4. **Present a summary:**
+   - Current lifecycle stage
+   - What was done last session (if visible from artifacts/changelog)
+   - What's ready to work on now
+   - Suggested focus for this session
+
+5. **Ask the user** which task or stage to focus on, then hand off to the appropriate command (e.g., suggest running `/develop` for coding work).

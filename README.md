@@ -7,10 +7,10 @@ Shape new AI-ready projects from templates.
 ## Features
 
 - **Multi-tool generation** — produce instruction files for 8 AI coding tools with `--tools`
-- **Two built-in kits** — Original (markdown TODO tracking) and Beads (git-backed issue tracking via `bd`)
+- **Three built-in kits** — Original (markdown TODO tracking), Beads (git-backed issue tracking via `bd`), and Forge (product lifecycle orchestration)
 - **Stack templates** — Go, Rust, and Next.js starter files, or `bare` for no opinions
 - **MCP configuration** — auto-generates `repomix.config.json` and `.repomixignore`
-- **Claude Code slash commands** — ships with `/review`, `/test`, `/doc`, `/refactor` (Original) or `/feature`, `/fix`, `/session-start`, `/session-end` (Beads)
+- **Claude Code slash commands** — ships with `/review`, `/test`, `/doc`, `/refactor` (Original), `/feature`, `/fix`, `/session-start`, `/session-end` (Beads), or `/ideate`, `/research`, `/define`, `/design`, `/develop`, `/test`, `/launch`, `/iterate` and more (Forge)
 - **Health checks** — `mold doctor` validates your project setup
 - **Global config** — persist defaults for kit, stack, author, and tools in `~/.config/mold/config.toml`
 - **Dry-run mode** — preview what would be created before writing anything
@@ -68,6 +68,7 @@ Scaffold a new project directory with AI config, git init, and an initial commit
 ```sh
 mold new my-app                              # Original kit, bare stack, Claude-only
 mold new my-app --beads                      # Beads kit with bd issue tracking
+mold new my-product --kit forge              # Forge kit with product lifecycle
 mold new my-app --stack rust                 # Rust starter files
 mold new my-app --tools all                  # Instruction files for every AI tool
 mold new my-app --tools cursor,aider        # Claude + Cursor + Aider
@@ -84,6 +85,7 @@ Add AI config to an existing project. Does not create directories, init git, or 
 ```sh
 mold init                                    # Add Original kit to current dir
 mold init --beads --tools copilot,gemini    # Beads kit + extra tool files
+mold init --kit forge                        # Forge kit with product lifecycle
 mold init --force                            # Overwrite existing config files
 mold init --dry-run                          # Preview changes
 ```
@@ -110,6 +112,7 @@ Inspect available kits and their contents.
 mold kit list                                # List kits
 mold kit info original                       # Show files in Original kit
 mold kit info beads                          # Show files in Beads kit
+mold kit info forge                          # Show files in Forge kit
 ```
 
 ### `mold doctor`
@@ -154,10 +157,11 @@ Use `--tools all` to generate files for every tool, or pass a comma-separated li
 |-----|-------------|---------------|----------------|
 | **Original** | Standard Claude Code workflow | `docs/TODO.md` (markdown) | `/review`, `/test`, `/doc`, `/refactor` |
 | **Beads** | Git-backed issue tracking via `bd` CLI | Beads graph DB in git | `/feature`, `/fix`, `/review`, `/session-start`, `/session-end` |
+| **Forge** | Product lifecycle orchestration | `forge/` directory with 8 phases | `/ideate`, `/research`, `/define`, `/design`, `/develop`, `/test`, `/launch`, `/iterate`, `/delegate`, `/status`, `/session-start`, `/session-end` |
 
-Both kits generate `CLAUDE.md`, `.claude/settings.json`, `.repomixignore`, and `repomix.config.json`.
+All kits generate `CLAUDE.md`, `.claude/settings.json`, `.repomixignore`, and `repomix.config.json`.
 
-Select a kit with `--beads` or set your default:
+Select a kit with `--beads`, `--kit forge`, or set your default:
 
 ```sh
 mold config set default-kit beads
@@ -182,7 +186,7 @@ Global config lives at `~/.config/mold/config.toml`.
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `default_kit` | `original` | Kit used when `--beads` is not passed |
+| `default_kit` | `original` | Kit used when `--beads` or `--kit` is not passed |
 | `default_stack` | `bare` | Stack used when `--stack` is not passed |
 | `author` | (empty) | Author name injected into templates |
 | `git_init` | `true` | Whether `mold new` runs `git init` |

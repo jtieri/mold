@@ -15,6 +15,7 @@ type Step int
 const (
 	StepName    Step = iota // text input for project name
 	StepKit                 // single-select kit
+	StepBeads               // yes/no toggle for beads (forge kit only)
 	StepStack               // single-select stack
 	StepTools               // multi-select AI tools
 	StepGit                 // yes/no toggle
@@ -28,6 +29,7 @@ type Result struct {
 	Stack       string
 	Tools       []string
 	GitInit     bool
+	UseBeads    bool
 }
 
 // AllStacks lists the available tech stacks.
@@ -59,8 +61,14 @@ type Model struct {
 	toolCursor  int
 	toolChecked []bool // len = len(AllTools), index 0=claude always true
 
+	// StepBeads
+	useBeads bool
+
 	// StepGit
 	gitInit bool
+
+	// Whether to include StepBeads (depends on kit selection)
+	hasNameStep bool
 
 	// result
 	result Result
@@ -71,9 +79,12 @@ type Model struct {
 func NewModel(projectName string, kits []string) Model {
 	sort.Strings(kits)
 
-	// Build step order.
+	hasNameStep := projectName == ""
+
+	// Build step order. StepBeads is conditionally inserted after kit
+	// selection in rebuildSteps, so start without it.
 	var steps []Step
-	if projectName == "" {
+	if hasNameStep {
 		steps = append(steps, StepName)
 	}
 	steps = append(steps, StepKit, StepStack, StepTools, StepGit, StepConfirm)
@@ -87,7 +98,9 @@ func NewModel(projectName string, kits []string) Model {
 		kits:        kits,
 		toolChecked: toolChecked,
 		gitInit:     true,
+		useBeads:    true, // default to enabled
 		nameInput:   projectName,
+		hasNameStep: hasNameStep,
 	}
 	m.step = m.steps[0]
 	return m
@@ -122,6 +135,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateName(msg)
 		case StepKit:
 			return m.updateKit(msg)
+		case StepBeads:
+			return m.updateBeads(msg)
 		case StepStack:
 			return m.updateStack(msg)
 		case StepTools:
@@ -180,6 +195,21 @@ func (m Model) updateName(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// rebuildSteps reconstructs the step list based on the currently selected kit.
+// It preserves the current step index by finding the current step in the new list.
+func (m *Model) rebuildSteps() {
+	var steps []Step
+	if m.hasNameStep {
+		steps = append(steps, StepName)
+	}
+	steps = append(steps, StepKit)
+	if m.selectedKit() == "forge" {
+		steps = append(steps, StepBeads)
+	}
+	steps = append(steps, StepStack, StepTools, StepGit, StepConfirm)
+	m.steps = steps
+}
+
 // --- Step: Kit ---
 
 func (m Model) updateKit(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
@@ -192,6 +222,25 @@ func (m Model) updateKit(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if m.kitCursor < len(m.kits)-1 {
 			m.kitCursor++
 		}
+	case "enter":
+		m.rebuildSteps()
+		m.advance()
+	case "esc":
+		m.back()
+	}
+	return m, nil
+}
+
+// --- Step: Beads ---
+
+func (m Model) updateBeads(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "up", "down", "j", "k", "left", "right", "h", "l", " ":
+		m.useBeads = !m.useBeads
+	case "y":
+		m.useBeads = true
+	case "n":
+		m.useBeads = false
 	case "enter":
 		m.advance()
 	case "esc":
@@ -298,12 +347,22 @@ func (m *Model) buildResult() {
 			tools = append(tools, AllTools[i])
 		}
 	}
+	// UseBeads: true for beads kit, user-selected for forge kit, false otherwise.
+	useBeads := false
+	switch m.selectedKit() {
+	case "beads":
+		useBeads = true
+	case "forge":
+		useBeads = m.useBeads
+	}
+
 	m.result = Result{
 		ProjectName: m.nameInput,
 		Kit:         m.selectedKit(),
 		Stack:       AllStacks[m.stackCursor],
 		Tools:       tools,
 		GitInit:     m.gitInit,
+		UseBeads:    useBeads,
 	}
 }
 
@@ -342,6 +401,8 @@ func (m Model) View() string {
 		b.WriteString(m.viewName())
 	case StepKit:
 		b.WriteString(m.viewKit())
+	case StepBeads:
+		b.WriteString(m.viewBeads())
 	case StepStack:
 		b.WriteString(m.viewStack())
 	case StepTools:
@@ -380,6 +441,25 @@ func (m Model) viewKit() string {
 		b.WriteString("\n")
 	}
 	b.WriteString(hintStyle.Render("  arrow keys to move, enter to select, esc to go back"))
+	b.WriteString("\n")
+	return b.String()
+}
+
+func (m Model) viewBeads() string {
+	var b strings.Builder
+	b.WriteString(stepStyle.Render("? Enable beads issue tracking?"))
+	b.WriteString("  ")
+	b.WriteString(hintStyle.Render("(recommended for long-running projects)"))
+	b.WriteString("\n")
+	yes, no := "Yes", "No"
+	if m.useBeads {
+		b.WriteString(cursorOn + selectedStyle.Render(yes) + "\n")
+		b.WriteString(cursorOff + unselectedStyle.Render(no) + "\n")
+	} else {
+		b.WriteString(cursorOff + unselectedStyle.Render(yes) + "\n")
+		b.WriteString(cursorOn + selectedStyle.Render(no) + "\n")
+	}
+	b.WriteString(hintStyle.Render("  arrow keys to toggle, enter to confirm, esc to go back"))
 	b.WriteString("\n")
 	return b.String()
 }
@@ -462,6 +542,14 @@ func (m Model) viewConfirm() string {
 
 	b.WriteString(fmt.Sprintf("  %s %s\n", confirmKeyStyle.Render("Project:"), confirmValStyle.Render(m.nameInput)))
 	b.WriteString(fmt.Sprintf("  %s %s\n", confirmKeyStyle.Render("Kit:    "), confirmValStyle.Render(m.selectedKit())))
+
+	if m.selectedKit() == "forge" {
+		beadsStr := "yes"
+		if !m.useBeads {
+			beadsStr = "no"
+		}
+		b.WriteString(fmt.Sprintf("  %s %s\n", confirmKeyStyle.Render("Beads:  "), confirmValStyle.Render(beadsStr)))
+	}
 
 	labels := map[string]string{"go": "Go", "rust": "Rust", "next": "Next.js", "bare": "Bare"}
 	b.WriteString(fmt.Sprintf("  %s %s\n", confirmKeyStyle.Render("Stack:  "), confirmValStyle.Render(labels[AllStacks[m.stackCursor]])))

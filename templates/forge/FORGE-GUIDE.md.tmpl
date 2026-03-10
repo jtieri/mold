@@ -1,0 +1,466 @@
+# Forge Guide — Product Lifecycle Orchestration
+
+## What is Forge?
+
+Forge is a structured product development workflow powered by AI agents. It guides you through the complete lifecycle of building a software product — from initial idea to deployed application — using specialized AI roles at each stage.
+
+Each stage has:
+- A **dedicated command** (`/ideate`, `/research`, etc.) that activates a specialized AI role
+- **Artifact templates** that get filled in as you work
+- **A stage README** explaining what to do, what inputs are needed, and what outputs to expect
+
+Your progress is tracked in `forge/FORGE.md`.
+
+## Quick Start
+
+1. **Scaffold your project:**
+   ```bash
+   mold new my-idea --kit forge
+   # Or with a known stack:
+   mold new my-idea --kit forge --stack go
+{{- if .UseBeads}}
+   # To opt out of beads tracking:
+   mold new my-idea --kit forge --no-beads
+{{- end}}
+   ```
+
+2. **Open the project** in your editor and start with:
+   ```
+   /ideate
+   ```
+
+3. **Work through each stage sequentially.** Use `/status` at any time to see where you are.
+
+## Use Cases
+
+### Use Case 1: Rapid Idea Validation (Stages 1-3)
+
+**Scenario:** You have several product ideas and want to quickly determine which has the best market potential before investing development time.
+
+**Workflow:**
+
+1. `/ideate` — Dump all your ideas. The AI helps expand, combine, and evaluate them using a weighted screening matrix (market size, feasibility, differentiation, etc.)
+2. `/research` — For your top 1-2 ideas, run market research. The AI conducts competitive analysis, identifies target user personas, and validates demand signals.
+3. `/define` — Draft a lightweight PRD and MVP scope for the winning idea.
+
+**Time:** 2-4 hours
+
+**Output:** A validated idea with PRD, competitive analysis, and user personas.
+
+**Stop here if:** You want to validate before committing to building. The artifacts from Stages 1-3 are valuable on their own — they tell you whether to proceed.
+
+---
+
+### Use Case 2: Weekend MVP (Stages 1-5)
+
+**Scenario:** You have an idea you're confident about and want to go from concept to working MVP in a weekend.
+
+**Workflow:**
+
+1. `/ideate` — Quick pass to document the idea and core value proposition (~30 min)
+2. `/research` — Lightweight competitive scan to differentiate (~1 hr)
+3. `/define` — Scope the MVP ruthlessly. What's the ONE thing? (~1 hr)
+4. `/design` — Architecture and tech stack. Keep it simple. (~1-2 hrs)
+5. `/develop` — Sprint through MVP implementation with AI pair programming (remaining time)
+
+**Time:** 1-2 days
+
+**Output:** A working MVP with documented decisions.
+
+**Key principle:** Bias toward speed. Skip perfection. Ship and learn. The early stages should be fast passes, not exhaustive analyses.
+
+---
+
+### Use Case 3: Full Product Launch (Stages 1-8)
+
+**Scenario:** You're building a product you intend to launch publicly, acquire users, and potentially monetize.
+
+**Workflow:** Work through all 8 stages sequentially. Each builds on the last.
+
+1. `/ideate` — Thorough idea development and screening
+2. `/research` — Deep market research, user interviews if possible, competitive moats
+3. `/define` — Complete PRD with user stories, success metrics, and phased roadmap
+4. `/design` — Full architecture, API design, wireframes/mockups, tech stack rationale
+5. `/develop` — Iterative development with sprint planning and code reviews
+6. `/test` — Test plan, security review, performance testing, bug tracking
+7. `/launch` — Deployment pipeline, launch checklist, go-to-market strategy
+8. `/iterate` — Analytics setup, feedback collection, iteration planning
+
+**Time:** 1-4 weeks depending on complexity
+
+**Output:** A launched product with infrastructure for ongoing development.
+
+**Key principle:** Each stage should be thorough but not perfect. You can always revisit.
+
+---
+
+### Use Case 4: Existing Idea, Start at Any Stage
+
+**Scenario:** You already have a validated idea or partial work and want to pick up at a specific stage.
+
+**Workflow:**
+
+1. Fill in earlier stage artifacts manually (or use `/delegate` to backfill)
+2. Update `forge/FORGE.md` to mark completed stages
+3. Start at your current stage's command
+
+**Example — You already did market research externally:**
+
+```bash
+mold new my-validated-idea --kit forge --stack next
+# Manually fill in forge/01-ideation/ and forge/02-research/ with existing work
+# Update forge/FORGE.md to mark stages 1-2 as complete
+/define   # Start from Stage 3
+```
+
+**Example — You have an existing codebase:**
+
+```bash
+mold new my-existing-app --kit forge --stack go
+# Copy or reference your existing code
+# Fill in forge/ stages 1-4 with what you know
+# Update FORGE.md accordingly
+/test     # Start from Stage 6 to prepare for launch
+```
+
+**Tip:** Use `/delegate` to help backfill earlier stage artifacts from your existing knowledge. The Project Manager role can synthesize what you tell it into properly structured documents.
+
+---
+
+### Use Case 5: Portfolio Builder (Multiple Products)
+
+**Scenario:** You want to rapidly test multiple product ideas to find product-market fit across a portfolio of experiments.
+
+**Workflow:**
+
+1. Create a separate forge project for each idea:
+   ```bash
+   mold new idea-one --kit forge
+   mold new idea-two --kit forge
+   mold new idea-three --kit forge
+   ```
+2. Run Stages 1-3 for ALL ideas (validation phase)
+3. Compare results across projects to pick the winner(s)
+4. Continue Stages 4-8 ONLY for ideas that pass validation
+
+**Time:** 1-2 days for validation across 3-5 ideas
+
+**Key principle:** Fail fast, invest in winners. The screening matrix and market research from Stages 1-2 make this comparison structured and data-driven.
+
+**Comparison criteria:**
+- Weighted screening scores from `01-ideation/screening.md`
+- Market size and competitive landscape from `02-research/`
+- MVP scope and timeline feasibility from `03-product-definition/`
+
+---
+
+## Stage-by-Stage Reference
+
+### Stage 1: Ideation & Conceptualization
+
+**Command:** `/ideate`
+**Role:** Innovation Strategist
+**Inputs:** Your raw idea, problem space, or domain interest
+**Outputs:**
+- `forge/01-ideation/ideas.md` — Documented ideas with descriptions and variations
+- `forge/01-ideation/screening.md` — Weighted scoring matrix
+
+**What the AI does:**
+- Asks probing questions about the problem you want to solve
+- Generates variations and pivots on your core idea
+- Evaluates each against: market size, feasibility, differentiation, revenue potential, personal alignment, and time-to-MVP
+- Helps you select and refine the top candidate(s)
+
+**Tips:**
+- Don't self-censor. Dump every idea, even wild ones.
+- The screening matrix is a guide, not gospel. Trust your gut alongside the scores.
+- Run `/ideate` multiple times if new angles emerge.
+
+---
+
+### Stage 2: Market Research & Validation
+
+**Command:** `/research`
+**Role:** Market Research Analyst
+**Inputs:** Selected idea(s) from Stage 1
+**Outputs:**
+- `forge/02-research/market-analysis.md` — Market size, trends, opportunity assessment
+- `forge/02-research/competitive-landscape.md` — Competitor analysis with differentiation map
+- `forge/02-research/user-personas.md` — Target user profiles with pain points and goals
+
+**What the AI does:**
+- Researches the market using web search for current data
+- Maps competitors: who they are, pricing, strengths, weaknesses, gaps
+- Identifies your potential differentiation angle
+- Creates detailed user personas based on the target audience
+- Assesses overall market viability
+
+**Tips:**
+- Provide the AI with any domain knowledge you already have.
+- Challenge the AI's assumptions — you know your domain better.
+- If user interviews are possible, do them and feed insights back.
+
+---
+
+### Stage 3: Product Definition & Planning
+
+**Command:** `/define`
+**Role:** Product Manager
+**Inputs:** Research artifacts from Stage 2
+**Outputs:**
+- `forge/03-product-definition/prd.md` — Full Product Requirements Document
+- `forge/03-product-definition/mvp-scope.md` — MVP feature set (what's in, what's out)
+- `forge/03-product-definition/roadmap.md` — Phased development roadmap
+
+**What the AI does:**
+- Synthesizes research into a clear product vision
+- Writes user stories with acceptance criteria
+- Defines MVP scope with ruthless prioritization
+- Creates a phased roadmap: MVP, v1.0, future
+- Identifies risks and open questions
+
+**Tips:**
+- The MVP should be embarrassingly small. If it feels complete, it's too big.
+- User stories should start with the most critical user journey.
+- The roadmap is a living document — it will change.
+
+---
+
+### Stage 4: Prototyping & Design
+
+**Command:** `/design`
+**Role:** System Architect + UX Designer
+**Inputs:** PRD and MVP scope from Stage 3
+**Outputs:**
+- `forge/04-design/architecture.md` — System architecture and component design
+- `forge/04-design/tech-stack.md` — Technology choices with rationale
+- `forge/04-design/wireframes.md` — UI wireframes and user flow descriptions
+- `forge/04-design/api-design.md` — API contracts and data models
+- `ARCHITECTURE.md` — Updated with chosen architecture
+
+**What the AI does:**
+- Designs system architecture based on product requirements
+- Recommends and justifies tech stack choices (if not chosen at scaffold time)
+- Creates wireframe descriptions and user flow diagrams
+- Designs API contracts, data models, and integration points
+- Documents architecture decisions with rationale
+
+**Tips:**
+- If you selected "bare" stack, this is where you decide on technology.
+- Prefer boring technology. Save innovation for the product, not the stack.
+- The architecture should support the MVP, not a hypothetical future.
+
+---
+
+### Stage 5: Software Development
+
+**Command:** `/develop`
+**Role:** Senior Full-Stack Engineer
+**Inputs:** Architecture and design from Stage 4
+**Outputs:**
+- `forge/05-development/sprint-backlog.md` — Sprint tasks broken down from user stories
+- `forge/05-development/decisions.md` — Architecture Decision Records (ADRs)
+- `forge/05-development/changelog.md` — Running changelog
+- Actual source code in the project
+
+**What the AI does:**
+- Breaks user stories into implementable sprint tasks
+- Writes code iteratively, following the architecture from Stage 4
+- Documents important decisions as ADRs
+- Maintains a changelog of what's been built
+
+**Tips:**
+- Work in small increments. Commit frequently.
+- Use `/delegate` to plan sprints before coding.
+- Re-run `/develop` for each sprint cycle.
+- Keep the changelog updated — it feeds into Stage 7 launch notes.
+
+---
+
+### Stage 6: Testing & Quality Assurance
+
+**Command:** `/test`
+**Role:** QA Engineer + Security Researcher
+**Inputs:** Source code and sprint backlog from Stage 5
+**Outputs:**
+- `forge/06-testing/test-plan.md` — Test strategy and coverage goals
+- `forge/06-testing/bug-tracker.md` — Known issues with severity and status
+- `forge/06-testing/security-review.md` — Security checklist and findings
+
+**What the AI does:**
+- Creates a test plan covering unit, integration, and E2E scenarios
+- Reviews code for security vulnerabilities (OWASP Top 10)
+- Identifies edge cases and failure modes
+- Documents bugs found with reproduction steps
+- Suggests performance testing approaches
+
+**Tips:**
+- Security review is critical before any public launch.
+- Focus testing on the critical user journey first.
+- Not every bug needs fixing for MVP — prioritize by impact.
+
+---
+
+### Stage 7: Launch & Deployment
+
+**Command:** `/launch`
+**Role:** DevOps + Release Engineer
+**Inputs:** Tested code from Stage 6, product info from Stages 2-3
+**Outputs:**
+- `forge/07-launch/deployment-plan.md` — Infrastructure and CI/CD setup
+- `forge/07-launch/launch-checklist.md` — Pre-launch verification checklist
+- `forge/07-launch/go-to-market.md` — Marketing and user acquisition strategy
+
+**What the AI does:**
+- Designs deployment infrastructure (cloud, CI/CD, monitoring)
+- Creates a comprehensive pre-launch checklist
+- Helps with marketing copy, landing page content, launch announcements
+- Plans the rollout strategy
+
+**Tips:**
+- Start with the simplest deployment possible. Scale later.
+- The launch checklist prevents embarrassing oversights.
+- Have monitoring and alerting from day one.
+
+---
+
+### Stage 8: Post-Launch & Iteration
+
+**Command:** `/iterate`
+**Role:** Growth Analyst + Product Ops
+**Inputs:** Live product, user feedback, analytics data
+**Outputs:**
+- `forge/08-post-launch/metrics.md` — KPIs and success criteria tracking
+- `forge/08-post-launch/feedback-log.md` — User feedback with themes
+- `forge/08-post-launch/iteration-backlog.md` — Next cycle improvements
+
+**What the AI does:**
+- Defines KPIs and success metrics
+- Helps analyze user feedback and identify patterns
+- Prioritizes improvements for the next cycle
+- Creates the backlog for the next iteration
+
+**Tips:**
+- The feedback loop is the most valuable part. Listen to users.
+- Metrics should tie to success criteria from the PRD.
+- This stage loops back — the lifecycle continues.
+
+---
+
+## Cross-Cutting Commands
+
+### `/status` — Where Am I?
+
+Run at any time to get:
+- Current lifecycle stage
+- Completed vs. pending stages
+- Key artifacts produced so far
+- Missing artifacts for completed stages
+- Suggested next action
+
+### `/delegate` — Project Manager Mode
+
+A meta-command for strategic planning:
+- **Daily Planning:** What should I work on today?
+- **Task Breakdown:** Break any stage into actionable tasks
+- **Blocker Resolution:** Help when you're stuck or overwhelmed
+- **Cross-Stage Review:** Check consistency across stages
+- **Backfill:** Fill in earlier stage artifacts from existing knowledge
+
+Use `/delegate` whenever you need to step back from execution and think strategically.
+
+### `/session-start` — Begin Work Session
+
+Run at the start of every work session to:
+- Restore project context (reads CLAUDE.md and FORGE.md)
+- Check current stage progress and in-progress work
+{{- if .UseBeads}}
+- Check beads queue with `bd ready` and suggest focus
+{{- else}}
+- Review sprint backlog and suggest focus
+{{- end}}
+
+### `/session-end` — Wrap Up Session
+
+Run before ending a session to:
+{{- if .UseBeads}}
+- Close beads tasks and update changelog
+{{- else}}
+- Update sprint backlog and update changelog
+{{- end}}
+- Prepare commit with session changes
+- Output a handoff summary for the next session
+
+---
+{{if .UseBeads}}
+## Beads Integration
+
+This project has **Beads** (`bd`) enabled for git-backed issue tracking. Beads was configured automatically when you scaffolded this project — no manual setup is needed. Tasks, bugs, and features are tracked in `.beads/issues.jsonl` alongside your code in git.
+
+### Why Beads?
+
+- **Persistent task tracking** that survives across sessions and tools
+- **Git-backed** — your issue history travels with your code
+- **Lightweight** — no external service needed, works offline
+- **Session workflow** — `/session-start` and `/session-end` keep the issue tracker clean
+
+### How It Works with Forge
+
+Forge commands automatically integrate with beads:
+
+| Command | With Beads | Without Beads |
+|---------|------------|---------------|
+| `/develop` | Tasks in sprint-backlog.md + `bd` issues | Tasks in sprint-backlog.md only |
+| `/test` | Bugs in bug-tracker.md + `bd` issues | Bugs in bug-tracker.md only |
+| `/delegate` | Plans from markdown + `bd ready` | Plans from markdown only |
+| `/status` | Reads FORGE.md + `bd list` | Reads FORGE.md only |
+| `/session-start` | Checks `bd ready`, suggests focus | Reviews sprint backlog, suggests focus |
+| `/session-end` | Closes `bd` tasks, updates changelog | Updates sprint backlog, updates changelog |
+
+The markdown artifacts in `forge/` remain the source of truth for structured documents (PRD, architecture, etc.). Beads handles the granular task-level tracking.
+
+### Beads Commands Quick Reference
+
+```bash
+bd ready                          # Show tasks ready to work on
+bd create "Task description" -p 1 # Create a priority-1 task
+bd update <id> --status in_progress  # Claim a task
+bd close <id> --reason "Done"     # Close a completed task
+bd list --status open             # Show all open issues
+```
+
+> **Note:** Beads was configured when you scaffolded this project. To switch to markdown-only tracking, re-scaffold with `--no-beads`.
+
+---
+{{else}}
+## Issue Tracking
+
+This project uses markdown files for issue and task tracking:
+
+- `forge/05-development/sprint-backlog.md` — Development tasks and sprint planning
+- `forge/06-testing/bug-tracker.md` — Bugs and defects found during testing
+
+Use `/session-start` and `/session-end` to keep task status up to date between work sessions.
+
+> **Note:** To enable beads issue tracking, re-scaffold with beads enabled (the default).
+
+---
+{{end}}
+
+## Tips for Success
+
+1. **Don't skip stages.** Each builds context for the next. Even a quick pass through early stages saves time later.
+
+2. **Iterate, don't perfect.** Each stage produces a "good enough" artifact. You can always come back and refine.
+
+3. **Provide context.** The more domain knowledge you share with the AI, the better the outputs. You're the domain expert; the AI is the analyst and executor.
+
+4. **Commit at milestones.** Git commit after completing each stage. This gives you a clean history of decisions and an easy rollback point.
+
+5. **Use `/delegate` when stuck.** The project manager role helps break through analysis paralysis by stepping back and looking at the big picture.
+
+6. **The lifecycle is a loop.** After Stage 8, you're back at Stage 5 for new features (or Stage 3 for scope changes, or Stage 1 for pivots). The `forge/` directory grows with your product.
+
+7. **Speed over perfection for MVP.** The goal is to learn, not to build the perfect product. Ship fast, iterate based on real feedback.
+
+8. **Challenge the AI.** The AI's research and analysis are starting points. Push back, ask follow-up questions, and inject your own domain expertise.

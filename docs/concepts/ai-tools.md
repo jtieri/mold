@@ -55,7 +55,7 @@ Each tool's instruction file contains project-specific context generated from yo
 
 ## MCP and Repomix
 
-Both built-in kits also auto-generate Repomix configuration:
+All built-in kits also auto-generate Repomix configuration:
 
 - `repomix.config.json` -- Repomix settings for context generation
 - `.repomixignore` -- files to exclude from Repomix context

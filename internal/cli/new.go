@@ -27,11 +27,12 @@ var newFlags struct {
 	here        bool
 	tools       string
 	interactive bool
+	noBeads     bool
 }
 
 func init() {
 	newCmd.Flags().BoolVar(&newFlags.beads, "beads", false, "Use the Beads kit (git-backed issue tracking)")
-	newCmd.Flags().StringVar(&newFlags.kit, "kit", "", "Kit to use (built-in or custom)")
+	newCmd.Flags().StringVar(&newFlags.kit, "kit", "", "Kit to use: original, beads, forge, or a custom kit name")
 	newCmd.Flags().StringVar(&newFlags.stack, "stack", "", "Tech stack template (go, rust, next, bare)")
 	newCmd.Flags().StringVar(&newFlags.path, "path", "", "Parent directory for the project")
 	newCmd.Flags().BoolVar(&newFlags.noGit, "no-git", false, "Skip git init")
@@ -39,6 +40,7 @@ func init() {
 	newCmd.Flags().BoolVar(&newFlags.here, "here", false, "Scaffold in the current directory")
 	newCmd.Flags().StringVar(&newFlags.tools, "tools", "", "AI tools to generate files for (comma-separated: claude,cursor,copilot,aider)")
 	newCmd.Flags().BoolVarP(&newFlags.interactive, "interactive", "i", false, "Interactive TUI wizard for project creation")
+	newCmd.Flags().BoolVar(&newFlags.noBeads, "no-beads", false, "Disable beads issue tracking (forge kit)")
 
 	_ = newCmd.RegisterFlagCompletionFunc("kit", completeKitNames)
 	_ = newCmd.RegisterFlagCompletionFunc("stack", completeStackNames)
@@ -55,7 +57,27 @@ var newCmd = &cobra.Command{
 By default, creates a project using the Original kit with Claude Code
 instruction files. Use --kit to select any built-in or custom kit,
 --beads for git-backed issue tracking, --stack to select a tech stack,
-and --tools to generate files for additional AI tools.`,
+and --tools to generate files for additional AI tools.
+
+Built-in kits:
+  original   Claude Code instruction files and commands (default)
+  beads      Original kit + git-backed issue tracking via beads
+  forge      Product lifecycle orchestration — AI-powered workflow
+             from ideation to launch (includes beads by default)`,
+	Example: `  # Create a project with the default (original) kit
+  mold new my-app
+
+  # Create a project with the forge kit (full product lifecycle)
+  mold new my-product --kit forge
+
+  # Create a project with forge but without beads issue tracking
+  mold new my-product --kit forge --no-beads
+
+  # Create a project with the beads kit
+  mold new my-app --kit beads --stack go
+
+  # Interactive mode
+  mold new -i`,
 	Args: func(cmd *cobra.Command, args []string) error {
 		if newFlags.here || newFlags.interactive {
 			return nil
@@ -134,6 +156,16 @@ func runNew(cmd *cobra.Command, args []string) error {
 		tools = splitTools(newFlags.tools)
 	}
 
+	// Determine UseBeads: beads kit always enables it, forge kit enables by
+	// default unless --no-beads is passed, other kits disable it.
+	var useBeads bool
+	switch kitName {
+	case "beads":
+		useBeads = true
+	case "forge":
+		useBeads = !newFlags.noBeads
+	}
+
 	fmt.Printf("Creating project '%s'...\n\n", projectName)
 
 	return scaffold.Run(
@@ -147,6 +179,7 @@ func runNew(cmd *cobra.Command, args []string) error {
 		scaffold.WithTools(tools),
 		scaffold.WithDryRun(newFlags.dryRun),
 		scaffold.WithVersion(version),
+		scaffold.WithUseBeads(useBeads),
 	)
 }
 
@@ -191,6 +224,12 @@ func runNewInteractive(cfg *config.Config, args []string) error {
 		}
 	}
 
+	// Determine UseBeads from wizard result and kit type.
+	useBeads := result.UseBeads
+	if result.Kit == "beads" {
+		useBeads = true // always for beads kit
+	}
+
 	fmt.Printf("\nCreating project '%s'...\n\n", result.ProjectName)
 
 	return scaffold.Run(
@@ -204,6 +243,7 @@ func runNewInteractive(cfg *config.Config, args []string) error {
 		scaffold.WithTools(result.Tools),
 		scaffold.WithDryRun(newFlags.dryRun),
 		scaffold.WithVersion(version),
+		scaffold.WithUseBeads(useBeads),
 	)
 }
 

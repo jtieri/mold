@@ -32,3 +32,9 @@ dist/
 
 # mkdocs build output
 site/
+
+# Development and research plans
+plans/
+
+# Style Guide
+Style Guides/

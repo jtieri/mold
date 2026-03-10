@@ -1,0 +1,38 @@
+# Status — Lifecycle Progress Check
+
+Review the current state of this Forge product lifecycle project.
+
+## Instructions
+
+1. Read `forge/FORGE.md` for the progress tracker.
+
+2. For each stage marked as complete or in progress, check that the expected artifacts exist:
+   - Stage 1: `forge/01-ideation/ideas.md`, `screening.md`
+   - Stage 2: `forge/02-research/market-analysis.md`, `competitive-landscape.md`, `user-personas.md`
+   - Stage 3: `forge/03-product-definition/prd.md`, `mvp-scope.md`, `roadmap.md`
+   - Stage 4: `forge/04-design/architecture.md`, `tech-stack.md`, `wireframes.md`, `api-design.md`
+   - Stage 5: `forge/05-development/sprint-backlog.md`, `decisions.md`, `changelog.md`
+   - Stage 6: `forge/06-testing/test-plan.md`, `bug-tracker.md`, `security-review.md`
+   - Stage 7: `forge/07-launch/deployment-plan.md`, `launch-checklist.md`, `go-to-market.md`
+   - Stage 8: `forge/08-post-launch/metrics.md`, `feedback-log.md`, `iteration-backlog.md`
+
+{{- if .UseBeads}}
+3. Check issue tracker status:
+   - Run `bd list --status open` to show open issues
+   - Run `bd list --status in_progress` to show in-progress work
+   - Note recently closed issues for context
+{{- else}}
+3. Check task status:
+   - Review `forge/05-development/sprint-backlog.md` for task status
+   - Review `forge/06-testing/bug-tracker.md` for known bugs
+{{- end}}
+
+4. Report to the user:
+   - Current stage and overall progress (e.g., "Stage 3 of 8 — 25% through lifecycle")
+   - Summary of what's been completed
+   - Any missing artifacts for completed stages
+   - Task/issue summary: open tasks, in-progress work, blockers
+   - Suggested next action (which command to run)
+   - Any blockers or concerns visible in the artifacts
+
+Keep the report concise and actionable.

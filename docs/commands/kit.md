@@ -21,6 +21,7 @@ mold kit list
 ```
 Available kits:
   beads     Git-backed issue tracking via bd CLI
+  forge     Product lifecycle orchestration — AI-powered workflow
   original  Standard Claude Code workflow (default)
 ```
 

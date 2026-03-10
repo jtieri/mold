@@ -84,6 +84,16 @@ mold new -i
 
 This walks you through project name, kit, stack, and tool selection interactively.
 
+## Try the Forge kit
+
+For product-focused projects, the Forge kit provides a structured lifecycle from ideation to launch:
+
+```sh
+mold new my-product --kit forge --stack go
+```
+
+This creates a `forge/` directory with eight phases (ideation, research, product definition, design, development, testing, launch, post-launch), along with 12 slash commands to guide you through each stage. See the generated `FORGE-GUIDE.md` for detailed usage.
+
 ## Set defaults
 
 Tired of typing the same flags? Save your preferences:

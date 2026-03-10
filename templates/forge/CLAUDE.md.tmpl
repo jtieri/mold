@@ -1,0 +1,92 @@
+# {{.ProjectName}} — AI Instructions
+
+> This project uses the **Forge** product lifecycle methodology. Before taking any action,
+> read `forge/FORGE.md` to understand the current stage and progress.
+
+## Project Info
+
+- **Project:** {{.ProjectName}}
+- **Author:** {{.Author}}
+- **Created:** {{.Date}}
+
+## Forge Lifecycle
+
+This project follows an 8-stage product development lifecycle. Each stage has a dedicated
+AI agent role activated via slash commands. Work through stages sequentially — each builds
+context for the next.
+
+### Stages & Commands
+
+| Stage | Command | AI Role |
+|-------|---------|---------|
+| 1. Ideation | `/ideate` | Innovation Strategist |
+| 2. Research | `/research` | Market Research Analyst |
+| 3. Definition | `/define` | Product Manager |
+| 4. Design | `/design` | System Architect + UX Designer |
+| 5. Development | `/develop` | Senior Full-Stack Engineer |
+| 6. Testing | `/test` | QA Engineer + Security Researcher |
+| 7. Launch | `/launch` | DevOps + Release Engineer |
+| 8. Iteration | `/iterate` | Growth Analyst + Product Ops |
+
+**Utility commands:** `/status` (check progress), `/delegate` (project manager mode), `/session-start` (begin work session), `/session-end` (wrap up session)
+
+### How It Works
+
+1. Each command reads `forge/FORGE.md` and prior stage artifacts for context
+2. The AI assumes the specialized role and guides you through that stage
+3. Artifacts are produced in `forge/NN-stagename/` directories
+4. Progress is tracked in `forge/FORGE.md`
+
+### Key Rules
+
+- **Always check FORGE.md first** before starting work to understand current state
+- **Ask the user** before making major decisions — don't assume preferences
+- **Cross-reference prior stages** — decisions in earlier stages inform later ones
+- **Update FORGE.md** after completing stage work to track progress
+- **Commit at stage boundaries** — each completed stage is a natural commit point
+
+## Directory Structure
+
+```
+forge/                          # Product lifecycle artifacts
+├── FORGE.md                    # Progress tracker (start here)
+├── 01-ideation/                # Ideas, screening matrix
+├── 02-research/                # Market analysis, competitors, personas
+├── 03-product-definition/      # PRD, MVP scope, roadmap
+├── 04-design/                  # Architecture, tech stack, wireframes
+├── 05-development/             # Sprint backlog, ADRs, changelog
+├── 06-testing/                 # Test plan, bugs, security review
+├── 07-launch/                  # Deployment, checklist, go-to-market
+└── 08-post-launch/             # Metrics, feedback, iteration backlog
+```
+
+{{if .UseBeads}}
+## Issue Tracking
+
+This project uses **Beads** (`bd`) for git-backed issue tracking. Issues are stored in `.beads/issues.jsonl`.
+
+- Use `bd ready` to see available tasks
+- Use `bd create "description" -p <priority>` to create issues
+- Use `bd close <id> --reason "done"` to close issues
+- **Always commit `.beads/issues.jsonl`** alongside code changes
+- **Use `/session-start`** at the beginning of each work session
+- **Use `/session-end`** before wrapping up to keep the issue tracker clean
+- The markdown artifacts in `forge/` remain the source of truth for structured
+  documents (PRD, architecture, etc.). Beads tracks the work items and tasks.
+{{else}}
+## Issue Tracking
+
+This project tracks issues in markdown files under `forge/` (sprint backlog, bug tracker, etc.).
+
+- `forge/05-development/sprint-backlog.md` for tasks
+- `forge/06-testing/bug-tracker.md` for bugs
+- **Use `/session-start`** at the beginning of each work session
+- **Use `/session-end`** before wrapping up
+{{end}}
+
+## Working Guidelines
+
+- When writing code (Stage 5+), follow the architecture decisions in `forge/04-design/`
+- Keep the changelog updated in `forge/05-development/changelog.md`
+- Security considerations from `forge/06-testing/security-review.md` apply to all code
+- Reference the PRD (`forge/03-product-definition/prd.md`) when making scope decisions

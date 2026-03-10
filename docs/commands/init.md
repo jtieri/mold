@@ -17,6 +17,8 @@ Adds kit files (CLAUDE.md, settings.json, etc.) to the current working directory
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--beads` | `false` | Use the Beads kit |
+| `--kit <name>` | config default | Kit to use: `original`, `beads`, `forge`, or a custom kit name |
+| `--no-beads` | `false` | Disable beads issue tracking (forge kit) |
 | `--stack <name>` | `bare` | Tech stack template (`go`, `rust`, `next`, `bare`) |
 | `--tools <list>` | `claude` | Comma-separated AI tools, or `all` |
 | `--force` | `false` | Overwrite existing config files |
@@ -34,6 +36,12 @@ Add Beads kit with extra AI tool files:
 
 ```sh
 mold init --beads --tools copilot,gemini
+```
+
+Add Forge kit for product lifecycle:
+
+```sh
+mold init --kit forge
 ```
 
 Overwrite existing config files:

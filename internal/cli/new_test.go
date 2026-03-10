@@ -19,6 +19,7 @@ func resetNewFlags() {
 	newFlags.here = false
 	newFlags.tools = ""
 	newFlags.interactive = false
+	newFlags.noBeads = false
 }
 
 // setupConfigOverride points config at a temp dir and returns a cleanup func.
@@ -93,6 +94,7 @@ func TestNewCommandFlags(t *testing.T) {
 		{"here", func() bool { return flags.Lookup("here") != nil }},
 		{"tools", func() bool { return flags.Lookup("tools") != nil }},
 		{"interactive", func() bool { return flags.Lookup("interactive") != nil }},
+		{"no-beads", func() bool { return flags.Lookup("no-beads") != nil }},
 	}
 
 	for _, tt := range tests {

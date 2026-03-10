@@ -1,0 +1,36 @@
+# Session End — Wrap Up Work Session
+
+Run this before ending a work session to ensure clean handoff to the next session.
+
+## Instructions
+
+{{- if .UseBeads}}
+1. **Update task status:**
+   - Close completed tasks: `bd close <id> --reason "what was done"`
+   - Return in-progress tasks to open if not done: `bd update <id> --status open`
+   - Create issues for anything discovered but not addressed: `bd create "description" -p 2`
+   - Run `bd ready` to confirm the queue is clean
+{{- else}}
+1. **Update task status:**
+   - Update `forge/05-development/sprint-backlog.md` with current task status
+{{- end}}
+
+2. **Update forge artifacts:**
+   - Update `forge/05-development/changelog.md` with what was built this session
+   - Update `forge/FORGE.md` if a stage was completed or progress was made
+   - Update any stage artifacts that were modified
+
+3. **Commit work:**
+{{- if .UseBeads}}
+   - Stage all changed files (including `.beads/issues.jsonl`)
+{{- else}}
+   - Stage all changed files
+{{- end}}
+   - Suggest a descriptive commit message
+   - Ask the user to confirm before committing
+
+4. **Session summary:**
+   - Output a brief summary of what was accomplished
+   - List any open items or blockers for next session
+   - Suggest what to focus on next time
+   - Remind the user to run `/session-start` at the beginning of their next session

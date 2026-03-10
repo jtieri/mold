@@ -493,6 +493,117 @@ func TestViewConfirmSummary(t *testing.T) {
 	}
 }
 
+func TestForgeKitShowsBeadsStep(t *testing.T) {
+	m := NewModel("app", []string{"forge", "original"})
+	// At StepKit, cursor 0 = "forge" (sorted: forge, original)
+	m = update(m, enterKey()) // select forge -> should go to StepBeads
+	if m.CurrentStep() != StepBeads {
+		t.Errorf("expected StepBeads after selecting forge, got %d", m.CurrentStep())
+	}
+
+	// Default should be true (useBeads enabled)
+	if !m.useBeads {
+		t.Error("useBeads should default to true for forge kit")
+	}
+
+	// Toggle to false
+	m = update(m, key("n"))
+	if m.useBeads {
+		t.Error("'n' should set useBeads false")
+	}
+
+	// Toggle back
+	m = update(m, key("y"))
+	if !m.useBeads {
+		t.Error("'y' should set useBeads true")
+	}
+
+	// Advance to stack
+	m = update(m, enterKey())
+	if m.CurrentStep() != StepStack {
+		t.Errorf("expected StepStack after beads step, got %d", m.CurrentStep())
+	}
+
+	// Go back to beads
+	m = update(m, escKey())
+	if m.CurrentStep() != StepBeads {
+		t.Errorf("expected StepBeads after esc from stack, got %d", m.CurrentStep())
+	}
+}
+
+func TestForgeKitBeadsInResult(t *testing.T) {
+	m := NewModel("app", []string{"forge", "original"})
+	m = update(m, enterKey())   // kit (forge) -> beads step
+	m = update(m, key("n"))     // disable beads
+	m = update(m, enterKey())   // beads -> stack
+	m = update(m, enterKey())   // stack -> tools
+	m = update(m, enterKey())   // tools -> git
+	m = update(m, enterKey())   // git -> confirm
+	m = update(m, enterKey())   // confirm
+
+	r := m.GetResult()
+	if r.Kit != "forge" {
+		t.Errorf("Kit = %q, want %q", r.Kit, "forge")
+	}
+	if r.UseBeads {
+		t.Error("UseBeads should be false when disabled in wizard")
+	}
+}
+
+func TestForgeKitBeadsEnabledInResult(t *testing.T) {
+	m := NewModel("app", []string{"forge", "original"})
+	m = update(m, enterKey())   // kit (forge) -> beads step
+	m = update(m, enterKey())   // beads (default yes) -> stack
+	m = update(m, enterKey())   // stack -> tools
+	m = update(m, enterKey())   // tools -> git
+	m = update(m, enterKey())   // git -> confirm
+	m = update(m, enterKey())   // confirm
+
+	r := m.GetResult()
+	if !r.UseBeads {
+		t.Error("UseBeads should be true when left at default in wizard")
+	}
+}
+
+func TestOriginalKitSkipsBeadsStep(t *testing.T) {
+	m := NewModel("app", []string{"forge", "original"})
+	m = update(m, downKey())  // select "original" (index 1)
+	m = update(m, enterKey()) // should go to StepStack, not StepBeads
+	if m.CurrentStep() != StepStack {
+		t.Errorf("expected StepStack for original kit (no beads step), got %d", m.CurrentStep())
+	}
+}
+
+func TestBeadsKitResultAlwaysUseBeads(t *testing.T) {
+	m := NewModel("app", []string{"beads", "original"})
+	// Select beads (index 0, sorted)
+	m = update(m, enterKey())   // kit -> stack (no beads step for beads kit)
+	m = update(m, enterKey())   // stack -> tools
+	m = update(m, enterKey())   // tools -> git
+	m = update(m, enterKey())   // git -> confirm
+	m = update(m, enterKey())   // confirm
+
+	r := m.GetResult()
+	if r.Kit != "beads" {
+		t.Errorf("Kit = %q, want %q", r.Kit, "beads")
+	}
+	if !r.UseBeads {
+		t.Error("UseBeads should always be true for beads kit")
+	}
+}
+
+func TestViewBeadsStep(t *testing.T) {
+	m := NewModel("app", []string{"forge"})
+	m = update(m, enterKey()) // kit -> beads step
+	v := m.View()
+	if !strings.Contains(v, "beads") {
+		t.Error("beads step view should mention beads")
+	}
+	if !strings.Contains(v, "Yes") {
+		t.Error("beads step view should show Yes option")
+	}
+}
+
 func TestJKNavigation(t *testing.T) {
 	m := NewModel("app", []string{"beads", "original"})
 	// At StepKit, j/k should work like down/up.

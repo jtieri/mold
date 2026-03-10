@@ -275,6 +275,7 @@ func TestRunBeadsKitAIReviewWorkflow(t *testing.T) {
 		WithAuthor("janedoe"),
 		WithTechStack("go"),
 		WithGitInit(false),
+		WithUseBeads(true),
 	)
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)
@@ -425,6 +426,7 @@ func TestRunBeadsKit(t *testing.T) {
 				WithDescription("A beads project"),
 				WithTechStack(stack),
 				WithGitInit(false),
+				WithUseBeads(true),
 			)
 			if err != nil {
 				t.Fatalf("Run() error = %v", err)
@@ -461,6 +463,7 @@ func TestRunBeadsKitCLAUDEContent(t *testing.T) {
 		WithDescription("A beads project"),
 		WithTechStack("go"),
 		WithGitInit(false),
+		WithUseBeads(true),
 	)
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)
@@ -492,6 +495,7 @@ func TestRunBeadsKitSettingsJSON(t *testing.T) {
 		WithAuthor("janedoe"),
 		WithTechStack("go"),
 		WithGitInit(false),
+		WithUseBeads(true),
 	)
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)
@@ -520,6 +524,7 @@ func TestRunBeadsKitRepomixFiles(t *testing.T) {
 		WithAuthor("janedoe"),
 		WithTechStack("go"),
 		WithGitInit(false),
+		WithUseBeads(true),
 	)
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)
@@ -547,6 +552,7 @@ func TestRunBeadsKitSettingsJSONMCPServers(t *testing.T) {
 		WithAuthor("janedoe"),
 		WithTechStack("go"),
 		WithGitInit(false),
+		WithUseBeads(true),
 	)
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)
@@ -578,6 +584,7 @@ func TestRunBeadsCommandsContent(t *testing.T) {
 		WithAuthor("janedoe"),
 		WithTechStack("go"),
 		WithGitInit(false),
+		WithUseBeads(true),
 	)
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)
@@ -633,6 +640,7 @@ func TestRunDryRunBeads(t *testing.T) {
 		WithTechStack("rust"),
 		WithGitInit(false),
 		WithDryRun(true),
+		WithUseBeads(true),
 	)
 	if err != nil {
 		t.Fatalf("Run() with DryRun error = %v", err)
@@ -706,6 +714,348 @@ func TestRunTemplateDataPopulated(t *testing.T) {
 	}
 }
 
+// --- Forge kit scaffolding ---
+
+func TestScaffoldForgeKitBare(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "test-forge")
+	fk := &kit.ForgeKit{BdInstaller: kit.NoopInstaller}
+
+	err := Run(context.Background(),
+		WithKit(fk),
+		WithProjectName("test-forge"),
+		WithProjectDir(dir),
+		WithAuthor("testuser"),
+		WithTechStack("bare"),
+		WithGitInit(false),
+		WithUseBeads(true),
+	)
+	if err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+
+	// Verify key files exist
+	fileExists(t, filepath.Join(dir, "CLAUDE.md"))
+	fileExists(t, filepath.Join(dir, "ARCHITECTURE.md"))
+	fileExists(t, filepath.Join(dir, "FORGE-GUIDE.md"))
+	fileExists(t, filepath.Join(dir, "forge", "FORGE.md"))
+	fileExists(t, filepath.Join(dir, ".claude", "commands", "ideate.md"))
+	fileExists(t, filepath.Join(dir, ".claude", "commands", "develop.md"))
+	fileExists(t, filepath.Join(dir, "forge", "01-ideation", "README.md"))
+	fileExists(t, filepath.Join(dir, "forge", "08-post-launch", "README.md"))
+	fileExists(t, filepath.Join(dir, "forge", "08-post-launch", "metrics.md"))
+	fileExists(t, filepath.Join(dir, ".mold.toml"))
+
+	// Verify .mold.toml contains kit = "forge"
+	moldToml := readFile(t, filepath.Join(dir, ".mold.toml"))
+	if !strings.Contains(moldToml, `kit = "forge"`) {
+		t.Error(".mold.toml missing kit = \"forge\"")
+	}
+
+	// Verify CLAUDE.md contains beads content (UseBeads=true)
+	content := readFile(t, filepath.Join(dir, "CLAUDE.md"))
+	if !strings.Contains(content, "Beads") {
+		t.Error("CLAUDE.md missing Beads reference with UseBeads=true")
+	}
+	if !strings.Contains(content, "bd") {
+		t.Error("CLAUDE.md missing bd command reference with UseBeads=true")
+	}
+}
+
+func TestScaffoldForgeKitNoBeads(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "test-forge-nobeads")
+	failInstaller := kit.InstallerFunc(func(_ context.Context, _ string) error {
+		t.Fatal("BdInstaller should not be called when UseBeads=false")
+		return nil
+	})
+	fk := &kit.ForgeKit{BdInstaller: failInstaller}
+	fk.SetUseBeads(false)
+
+	err := Run(context.Background(),
+		WithKit(fk),
+		WithProjectName("test-forge-nobeads"),
+		WithProjectDir(dir),
+		WithAuthor("testuser"),
+		WithTechStack("bare"),
+		WithGitInit(false),
+		WithUseBeads(false),
+	)
+	if err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+
+	// Verify CLAUDE.md does NOT contain beads instructions
+	claude := readFile(t, filepath.Join(dir, "CLAUDE.md"))
+	if strings.Contains(claude, "bd ready") {
+		t.Error("CLAUDE.md should not contain 'bd ready' with UseBeads=false")
+	}
+	if strings.Contains(claude, "bd create") {
+		t.Error("CLAUDE.md should not contain 'bd create' with UseBeads=false")
+	}
+	// Should contain markdown tracking text instead
+	if !strings.Contains(claude, "tracks issues in markdown") {
+		t.Error("CLAUDE.md should contain markdown tracking text with UseBeads=false")
+	}
+
+	// Verify develop.md does NOT contain bd create
+	develop := readFile(t, filepath.Join(dir, ".claude", "commands", "develop.md"))
+	if strings.Contains(develop, "bd create") {
+		t.Error("develop.md should not contain 'bd create' with UseBeads=false")
+	}
+
+	// Verify session-start.md does NOT contain bd ready
+	sessionStart := readFile(t, filepath.Join(dir, ".claude", "commands", "session-start.md"))
+	if strings.Contains(sessionStart, "bd ready") {
+		t.Error("session-start.md should not contain 'bd ready' with UseBeads=false")
+	}
+
+	// Verify FORGE-GUIDE.md does NOT contain Beads Integration
+	forgeGuide := readFile(t, filepath.Join(dir, "FORGE-GUIDE.md"))
+	if strings.Contains(forgeGuide, "Beads Integration") {
+		t.Error("FORGE-GUIDE.md should not contain 'Beads Integration' with UseBeads=false")
+	}
+}
+
+func TestScaffoldForgeKitWithGoStack(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "forge-go")
+	fk := &kit.ForgeKit{BdInstaller: kit.NoopInstaller}
+
+	err := Run(context.Background(),
+		WithKit(fk),
+		WithProjectName("forge-go"),
+		WithProjectDir(dir),
+		WithAuthor("testuser"),
+		WithTechStack("go"),
+		WithGitInit(false),
+		WithUseBeads(true),
+	)
+	if err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+
+	// Forge files exist
+	fileExists(t, filepath.Join(dir, "CLAUDE.md"))
+	fileExists(t, filepath.Join(dir, "forge", "FORGE.md"))
+	fileExists(t, filepath.Join(dir, ".claude", "commands", "develop.md"))
+
+	// Go stack files exist
+	fileExists(t, filepath.Join(dir, "go.mod"))
+	fileExists(t, filepath.Join(dir, "main.go"))
+
+	// Verify template rendering — project name appears in rendered output
+	claude := readFile(t, filepath.Join(dir, "CLAUDE.md"))
+	if !strings.Contains(claude, "forge-go") {
+		t.Error("CLAUDE.md missing project name 'forge-go'")
+	}
+}
+
+func TestScaffoldForgeKitWithBeads(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "forge-beads")
+	fk := &kit.ForgeKit{BdInstaller: kit.NoopInstaller}
+	fk.SetUseBeads(true)
+
+	err := Run(context.Background(),
+		WithKit(fk),
+		WithProjectName("forge-beads"),
+		WithProjectDir(dir),
+		WithAuthor("testuser"),
+		WithTechStack("bare"),
+		WithGitInit(false),
+		WithUseBeads(true),
+	)
+	if err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+
+	// CLAUDE.md should contain beads references
+	claude := readFile(t, filepath.Join(dir, "CLAUDE.md"))
+	if !strings.Contains(claude, "Beads") && !strings.Contains(claude, "bd") {
+		t.Error("CLAUDE.md missing Beads/bd references with UseBeads=true")
+	}
+	if !strings.Contains(claude, "bd create") {
+		t.Error("CLAUDE.md missing 'bd create' with UseBeads=true")
+	}
+	if !strings.Contains(claude, "bd close") {
+		t.Error("CLAUDE.md missing 'bd close' with UseBeads=true")
+	}
+
+	// develop.md should contain bd create or bd close
+	develop := readFile(t, filepath.Join(dir, ".claude", "commands", "develop.md"))
+	if !strings.Contains(develop, "bd create") && !strings.Contains(develop, "bd close") {
+		t.Error("develop.md missing bd create/close with UseBeads=true")
+	}
+
+	// FORGE-GUIDE.md should contain Beads Integration
+	forgeGuide := readFile(t, filepath.Join(dir, "FORGE-GUIDE.md"))
+	if !strings.Contains(forgeGuide, "Beads Integration") {
+		t.Error("FORGE-GUIDE.md missing 'Beads Integration' with UseBeads=true")
+	}
+}
+
+func TestScaffoldForgeKitTemplateRendering(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "forge-render")
+	fk := &kit.ForgeKit{BdInstaller: kit.NoopInstaller}
+
+	now := time.Now()
+	expectedDate := now.Format("2006-01-02")
+	expectedYear := now.Format("2006")
+
+	err := Run(context.Background(),
+		WithKit(fk),
+		WithProjectName("forge-render"),
+		WithProjectDir(dir),
+		WithAuthor("renderauthor"),
+		WithTechStack("bare"),
+		WithGitInit(false),
+		WithUseBeads(true),
+	)
+	if err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+
+	// FORGE.md contains project name
+	forge := readFile(t, filepath.Join(dir, "forge", "FORGE.md"))
+	if !strings.Contains(forge, "forge-render") {
+		t.Error("FORGE.md missing project name")
+	}
+
+	// CLAUDE.md contains project name and author
+	claude := readFile(t, filepath.Join(dir, "CLAUDE.md"))
+	if !strings.Contains(claude, "forge-render") {
+		t.Error("CLAUDE.md missing project name")
+	}
+	if !strings.Contains(claude, "renderauthor") {
+		t.Error("CLAUDE.md missing author")
+	}
+
+	// Check Date is populated
+	if !strings.Contains(claude, expectedDate) {
+		t.Errorf("CLAUDE.md missing date %q", expectedDate)
+	}
+	// Year may appear in the date string; verify it's present
+	_ = expectedYear
+
+	// Verify no raw template syntax remains
+	if strings.Contains(claude, "{{") {
+		t.Error("CLAUDE.md contains raw '{{' template syntax — rendering incomplete")
+	}
+
+	// FORGE.md should not contain raw template syntax either
+	if strings.Contains(forge, "{{") {
+		t.Error("FORGE.md contains raw '{{' template syntax — rendering incomplete")
+	}
+}
+
+func TestScaffoldForgeKitDryRun(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "forge-dryrun")
+	fk := &kit.ForgeKit{BdInstaller: kit.NoopInstaller}
+
+	err := Run(context.Background(),
+		WithKit(fk),
+		WithProjectName("forge-dryrun"),
+		WithProjectDir(dir),
+		WithAuthor("testuser"),
+		WithTechStack("bare"),
+		WithGitInit(false),
+		WithDryRun(true),
+		WithUseBeads(true),
+	)
+	if err != nil {
+		t.Fatalf("Run() with DryRun error = %v", err)
+	}
+
+	// Directory should NOT be created
+	if _, err := os.Stat(dir); !os.IsNotExist(err) {
+		t.Errorf("dry run should not create project directory, but %s exists", dir)
+	}
+}
+
+func TestScaffoldForgeKitAllSlashCommands(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "forge-commands")
+	fk := &kit.ForgeKit{BdInstaller: kit.NoopInstaller}
+
+	err := Run(context.Background(),
+		WithKit(fk),
+		WithProjectName("forge-commands"),
+		WithProjectDir(dir),
+		WithAuthor("testuser"),
+		WithTechStack("bare"),
+		WithGitInit(false),
+		WithUseBeads(true),
+	)
+	if err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+
+	cmdsDir := filepath.Join(dir, ".claude", "commands")
+	commands := []string{
+		"ideate.md",
+		"research.md",
+		"define.md",
+		"design.md",
+		"develop.md",
+		"test.md",
+		"launch.md",
+		"iterate.md",
+		"status.md",
+		"delegate.md",
+		"session-start.md",
+		"session-end.md",
+	}
+
+	for _, cmd := range commands {
+		t.Run(cmd, func(t *testing.T) {
+			path := filepath.Join(cmdsDir, cmd)
+			fileExists(t, path)
+			content := readFile(t, path)
+			if len(content) == 0 {
+				t.Errorf("command file %s is empty", cmd)
+			}
+		})
+	}
+}
+
+func TestScaffoldForgeKitAllStageArtifacts(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "forge-stages")
+	fk := &kit.ForgeKit{BdInstaller: kit.NoopInstaller}
+
+	err := Run(context.Background(),
+		WithKit(fk),
+		WithProjectName("forge-stages"),
+		WithProjectDir(dir),
+		WithAuthor("testuser"),
+		WithTechStack("bare"),
+		WithGitInit(false),
+		WithUseBeads(true),
+	)
+	if err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+
+	stages := map[string][]string{
+		"forge/01-ideation":          {"README.md", "ideas.md", "screening.md"},
+		"forge/02-research":          {"README.md", "competitive-landscape.md", "market-analysis.md", "user-personas.md"},
+		"forge/03-product-definition": {"README.md", "mvp-scope.md", "prd.md", "roadmap.md"},
+		"forge/04-design":            {"README.md", "api-design.md", "architecture.md", "tech-stack.md", "wireframes.md"},
+		"forge/05-development":       {"README.md", "changelog.md", "decisions.md", "sprint-backlog.md"},
+		"forge/06-testing":           {"README.md", "bug-tracker.md", "security-review.md", "test-plan.md"},
+		"forge/07-launch":            {"README.md", "deployment-plan.md", "go-to-market.md", "launch-checklist.md"},
+		"forge/08-post-launch":       {"README.md", "feedback-log.md", "iteration-backlog.md", "metrics.md"},
+	}
+
+	for stage, files := range stages {
+		for _, f := range files {
+			t.Run(stage+"/"+f, func(t *testing.T) {
+				path := filepath.Join(dir, stage, f)
+				fileExists(t, path)
+				content := readFile(t, path)
+				if len(content) == 0 {
+					t.Errorf("stage artifact %s/%s is empty", stage, f)
+				}
+			})
+		}
+	}
+}
+
 // --- Defaults ---
 
 func TestRunDefaults(t *testing.T) {
@@ -753,6 +1103,7 @@ func TestRunKitStackMatrix(t *testing.T) {
 					WithDescription("matrix test"),
 					WithTechStack(stack),
 					WithGitInit(false),
+					WithUseBeads(kitName == "beads"),
 				)
 				if err != nil {
 					t.Fatalf("Run(%s, %s) error = %v", kitName, stack, err)
@@ -836,6 +1187,11 @@ func TestFunctionalOptions(t *testing.T) {
 	if !o.DryRun {
 		t.Error("WithDryRun did not set dry run")
 	}
+
+	WithUseBeads(true)(o)
+	if !o.UseBeads {
+		t.Error("WithUseBeads did not set use beads")
+	}
 }
 
 // --- Git init integration (only if git is available) ---
@@ -918,6 +1274,7 @@ func TestRunBeadsKitArchitectureContent(t *testing.T) {
 		WithDescription("A beads project"),
 		WithTechStack("go"),
 		WithGitInit(false),
+		WithUseBeads(true),
 	)
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)

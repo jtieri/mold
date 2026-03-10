@@ -26,6 +26,7 @@ type Options struct {
 	Tools       []string
 	DryRun      bool
 	Version     string
+	UseBeads    bool
 }
 
 // Option is a functional option for configuring scaffolding.
@@ -61,6 +62,9 @@ func WithDryRun(dry bool) Option { return func(o *Options) { o.DryRun = dry } }
 // WithVersion sets the mold version string for metadata.
 func WithVersion(v string) Option { return func(o *Options) { o.Version = v } }
 
+// WithUseBeads controls whether beads issue tracking is enabled.
+func WithUseBeads(b bool) Option { return func(o *Options) { o.UseBeads = b } }
+
 // Run executes the scaffolding process.
 func Run(ctx context.Context, opts ...Option) error {
 	o := &Options{
@@ -89,7 +93,7 @@ func Run(ctx context.Context, opts ...Option) error {
 		Year:        now.Format("2006"),
 		GoModule:    fmt.Sprintf("github.com/%s/%s", o.Author, o.ProjectName),
 		Tools:       o.Tools,
-		UseBeads:    o.Kit.Name() == "beads",
+		UseBeads:    o.UseBeads,
 	}
 
 	if o.DryRun {
@@ -161,6 +165,9 @@ func Run(ctx context.Context, opts ...Option) error {
 	}
 
 	// Post-install
+	if fk, ok := o.Kit.(*kit.ForgeKit); ok {
+		fk.SetUseBeads(o.UseBeads)
+	}
 	if err := o.Kit.PostInstall(ctx, o.ProjectDir); err != nil {
 		return fmt.Errorf("post-install: %w", err)
 	}
@@ -340,9 +347,15 @@ func printSummary(o *Options) {
 	fmt.Println()
 	fmt.Println("Next steps:")
 	fmt.Printf("  cd %s\n", o.ProjectDir)
-	if o.Kit.Name() == "beads" {
+	switch o.Kit.Name() {
+	case "beads":
 		fmt.Println("  bd ready           # See available work")
-	} else {
+	case "forge":
+		if o.UseBeads {
+			fmt.Println("  bd ready           # See available work")
+		}
+		fmt.Println("  /ideate            # Start brainstorming")
+	default:
 		fmt.Println("  cat docs/TODO.md   # See your task list")
 	}
 	fmt.Println("  claude             # Start coding with AI")

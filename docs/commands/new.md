@@ -16,8 +16,9 @@ Creates a new project directory with AI instruction files, optional stack templa
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--kit <name>` | config default | Kit to use (built-in or custom) |
+| `--kit <name>` | config default | Kit to use: `original`, `beads`, `forge`, or a custom kit name |
 | `--beads` | `false` | Shorthand for `--kit beads` |
+| `--no-beads` | `false` | Disable beads issue tracking (forge kit) |
 | `--stack <name>` | `bare` | Tech stack template (`go`, `rust`, `next`, `bare`) |
 | `--tools <list>` | `claude` | Comma-separated AI tools, or `all` |
 | `--path <dir>` | current dir | Parent directory for the project |
@@ -44,6 +45,18 @@ Beads kit with Rust stack:
 
 ```sh
 mold new my-lib --beads --stack rust
+```
+
+Forge kit for product lifecycle orchestration:
+
+```sh
+mold new my-product --kit forge
+```
+
+Forge without beads issue tracking:
+
+```sh
+mold new my-product --kit forge --no-beads
 ```
 
 Generate files for all supported AI tools:

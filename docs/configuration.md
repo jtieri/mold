@@ -20,10 +20,10 @@ tools = ["claude"]
 
 **Default:** `original`
 
-The kit used when `--beads` or `--kit` is not passed. Must be a registered kit name (built-in or custom).
+The kit used when `--beads` or `--kit` is not passed. Must be a registered kit name (built-in: `original`, `beads`, `forge`, or a custom kit).
 
 ```sh
-mold config set default_kit beads
+mold config set default_kit forge
 ```
 
 ### `default_stack`

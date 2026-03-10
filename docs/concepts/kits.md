@@ -40,6 +40,43 @@ Git-backed issue tracking via the `bd` CLI. Designed for developers who want str
 
 **Select it:** `mold new my-app --beads` or `mold new my-app --kit beads`
 
+### Forge
+
+Product lifecycle orchestration -- AI-powered workflow from ideation to launch. Provides a structured `forge/` directory with eight lifecycle phases, each containing guided templates for taking a product from idea to post-launch iteration.
+
+**Files generated:**
+
+- `CLAUDE.md` -- project instructions for Claude Code
+- `ARCHITECTURE.md` -- stack-aware architecture document
+- `FORGE-GUIDE.md` -- guide to the forge lifecycle workflow
+- `.claude/commands/ideate.md` -- `/ideate` slash command
+- `.claude/commands/research.md` -- `/research` slash command
+- `.claude/commands/define.md` -- `/define` slash command
+- `.claude/commands/design.md` -- `/design` slash command
+- `.claude/commands/develop.md` -- `/develop` slash command
+- `.claude/commands/test.md` -- `/test` slash command
+- `.claude/commands/launch.md` -- `/launch` slash command
+- `.claude/commands/iterate.md` -- `/iterate` slash command
+- `.claude/commands/delegate.md` -- `/delegate` slash command
+- `.claude/commands/status.md` -- `/status` slash command
+- `.claude/commands/session-start.md` -- `/session-start` slash command
+- `.claude/commands/session-end.md` -- `/session-end` slash command
+- `forge/FORGE.md` -- lifecycle overview and status tracker
+- `forge/01-ideation/` -- idea capture and screening
+- `forge/02-research/` -- market analysis, competitive landscape, user personas
+- `forge/03-product-definition/` -- PRD, MVP scope, roadmap
+- `forge/04-design/` -- architecture, API design, tech stack, wireframes
+- `forge/05-development/` -- sprint backlog, decisions, changelog
+- `forge/06-testing/` -- test plan, bug tracker, security review
+- `forge/07-launch/` -- deployment plan, go-to-market, launch checklist
+- `forge/08-post-launch/` -- metrics, feedback log, iteration backlog
+
+Forge enables beads issue tracking by default. Use `--no-beads` to disable it.
+
+**Select it:** `mold new my-product --kit forge`
+
+**Without beads:** `mold new my-product --kit forge --no-beads`
+
 ## Custom kits
 
 You can create your own kits with custom template files. See [mold kit](../commands/kit.md) for registration and management.
@@ -72,13 +109,13 @@ mold new my-app --kit react-kit
 mold config set default-kit react-kit
 ```
 
-## Both kits include
+## All kits include
 
-Regardless of which kit you choose, both built-in kits generate:
+Regardless of which kit you choose, all built-in kits generate:
 
 - `CLAUDE.md` with project instructions
 - `.claude/settings.json` with allowed commands
 - `.repomixignore` and `repomix.config.json` for Repomix
 - Claude Code slash commands
 
-The difference is in the workflow philosophy: Original uses markdown TODOs, Beads uses git-backed issue tracking.
+The difference is in the workflow philosophy: Original uses markdown TODOs, Beads uses git-backed issue tracking, and Forge provides a full product lifecycle with eight guided phases.
