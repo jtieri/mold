@@ -14,11 +14,11 @@ Run this at the start of every work session to restore context and pick up where
 
 {{- if .UseBeads}}
 3. **Check issue tracker:**
-   - Run `bd ready` to see available work items
-   - Run `bd list --status in_progress` to see what was left in progress
+   - Run `bd ready --json` to see available work items
+   - Run `bd list --status in_progress --json` to see what was left in progress
    - Show the top 3-5 ready issues to the user
    - Ask which one to start, or suggest the highest priority
-   - Claim the chosen task: `bd update <id> --status in_progress`
+   - Claim the chosen task: `bd update <id> --claim`
 {{- else}}
 3. **Check task status:**
    - Review `forge/05-development/sprint-backlog.md` for current tasks

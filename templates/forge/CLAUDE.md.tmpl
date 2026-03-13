@@ -61,18 +61,16 @@ forge/                          # Product lifecycle artifacts
 ```
 
 {{if .UseBeads}}
-## Issue Tracking
+## Issue Tracking (Beads)
 
-This project uses **Beads** (`bd`) for git-backed issue tracking. Issues are stored in `.beads/issues.jsonl`.
+This project uses **Beads** (`bd`) for git-backed issue tracking. See BEADS.md for the full CLI reference and recovery procedures.
 
-- Use `bd ready` to see available tasks
-- Use `bd create "description" -p <priority>` to create issues
+- Use `bd ready --json` to see available tasks
+- Use `bd create "description" -p <priority> --json` to create issues
+- Link discovered issues: `bd create "description" -p 2 --deps discovered-from:<current-id> --json`
 - Use `bd close <id> --reason "done"` to close issues
-- **Always commit `.beads/issues.jsonl`** alongside code changes
-- **Use `/session-start`** at the beginning of each work session
-- **Use `/session-end`** before wrapping up to keep the issue tracker clean
-- The markdown artifacts in `forge/` remain the source of truth for structured
-  documents (PRD, architecture, etc.). Beads tracks the work items and tasks.
+- Use `bd blocked --json` to check blocked work
+- Run `bd sync` to persist changes at end of session
 {{else}}
 ## Issue Tracking
 

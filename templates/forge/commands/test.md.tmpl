@@ -54,7 +54,7 @@ Before starting, read these files:
    - Expected vs. actual behavior
    - Priority for fixing (Critical/High must be fixed before launch)
 {{- if .UseBeads}}
-   - Create each bug as a `bd` issue: `bd create "Bug: [description]" -p 1` (critical/high) or `-p 2` (medium/low)
+   - Create each bug as a `bd` issue: `bd create "Bug: [description]" -p 1 --json` (critical/high) or `-p 2 --json` (medium/low)
    - Always record bugs in `forge/06-testing/bug-tracker.md` as well for the structured record
 {{- else}}
    - Record all bugs in `forge/06-testing/bug-tracker.md`

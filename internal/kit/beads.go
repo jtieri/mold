@@ -50,6 +50,7 @@ func (k *BeadsKit) Description() string {
 func (k *BeadsKit) Files() []TemplateFile {
 	return []TemplateFile{
 		{SrcPath: "beads/CLAUDE.md.tmpl", DstPath: "CLAUDE.md", IsTemplate: true},
+		{SrcPath: "beads/BEADS.md.tmpl", DstPath: "BEADS.md", IsTemplate: false},
 		{SrcPath: "beads/ARCHITECTURE.md.tmpl", DstPath: "ARCHITECTURE.md", IsTemplate: true},
 		{SrcPath: "beads/settings.json.tmpl", DstPath: ".claude/settings.json", IsTemplate: true},
 		{SrcPath: "beads/commands/feature.md.tmpl", DstPath: ".claude/commands/feature.md", IsTemplate: false},
@@ -76,11 +77,11 @@ func (k *BeadsKit) PostInstall(ctx context.Context, projectDir string) error {
 	return inst.Install(ctx, projectDir)
 }
 
-// defaultBdInstall checks for the bd CLI and attempts go install if missing.
+// defaultBdInstall checks for the bd CLI and attempts the official install script if missing.
 func defaultBdInstall(_ context.Context, projectDir string) error {
 	if _, err := exec.LookPath("bd"); err == nil {
 		// bd is available, try to initialize beads in the project
-		cmd := exec.Command("bd", "init")
+		cmd := exec.Command("bd", "init", "--quiet")
 		cmd.Dir = projectDir
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
@@ -90,21 +91,35 @@ func defaultBdInstall(_ context.Context, projectDir string) error {
 		return nil
 	}
 
-	// bd not found — try go install
-	fmt.Println("Beads (bd) not found. Attempting go install...")
-	cmd := exec.Command("go", "install", "github.com/steveyegge/beads/cmd/bd@latest")
+	// bd not found — try the official install script
+	fmt.Println("Beads (bd) not found. Attempting install via official script...")
+	cmd := exec.Command("bash", "-c", "curl -fsSL https://raw.githubusercontent.com/steveyegge/beads/main/scripts/install.sh | bash")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "")
 		fmt.Fprintln(os.Stderr, "Could not install Beads automatically.")
-		fmt.Fprintln(os.Stderr, "Install manually: https://github.com/steveyegge/beads")
+		fmt.Fprintln(os.Stderr, "Install manually using one of these methods:")
+		fmt.Fprintln(os.Stderr, "  brew install beads")
 		fmt.Fprintln(os.Stderr, "  go install github.com/steveyegge/beads/cmd/bd@latest")
+		fmt.Fprintln(os.Stderr, "  curl -fsSL https://raw.githubusercontent.com/steveyegge/beads/main/scripts/install.sh | bash")
+		fmt.Fprintln(os.Stderr, "")
+		fmt.Fprintln(os.Stderr, "More info: https://github.com/steveyegge/beads")
 		fmt.Fprintln(os.Stderr, "")
 		// Not a fatal error — the project is still usable without bd
 		return nil
 	}
 
 	fmt.Println("Beads (bd) installed successfully.")
+
+	// Now initialize beads in the project
+	initCmd := exec.Command("bd", "init", "--quiet")
+	initCmd.Dir = projectDir
+	initCmd.Stdout = os.Stdout
+	initCmd.Stderr = os.Stderr
+	if initErr := initCmd.Run(); initErr != nil {
+		fmt.Fprintf(os.Stderr, "Warning: bd init failed: %v\n", initErr)
+	}
+
 	return nil
 }

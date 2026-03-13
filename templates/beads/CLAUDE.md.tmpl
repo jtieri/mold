@@ -45,12 +45,16 @@ npm run lint      # Lint
 ```
 
 ## Issue Tracking (Beads)
-This project uses `bd` (Beads) for task tracking. At the start of every session:
-1. Run `bd ready` to see what's available to work on
-2. Claim a task: `bd update <id> --status in_progress`
-3. Create issues for anything discovered: `bd create "description" -p 1`
-4. Close when done: `bd close <id> --reason "what was done"`
-5. At end of session: commit `.beads/issues.jsonl` along with your code
+This project uses `bd` (Beads) for task tracking. See BEADS.md for the full CLI reference and recovery procedures.
+
+At the start of every session:
+1. Run `bd ready --json` to see what's available to work on
+2. Claim a task: `bd update <id> --claim`
+3. Create issues for anything discovered: `bd create "description" -p 1 --json`
+   - Link discovered issues: `bd create "description" -p 2 --deps discovered-from:<current-id> --json`
+4. Check blocked work: `bd blocked --json`
+5. Close when done: `bd close <id> --reason "what was done"`
+6. At end of session: run `bd sync` to persist changes
 
 Do NOT use markdown TODOs or inline comments for task tracking. Use `bd` exclusively.
 

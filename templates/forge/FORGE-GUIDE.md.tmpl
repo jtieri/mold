@@ -375,7 +375,7 @@ Run at the start of every work session to:
 - Restore project context (reads CLAUDE.md and FORGE.md)
 - Check current stage progress and in-progress work
 {{- if .UseBeads}}
-- Check beads queue with `bd ready` and suggest focus
+- Check beads queue with `bd ready --json` and suggest focus
 {{- else}}
 - Review sprint backlog and suggest focus
 {{- end}}
@@ -384,7 +384,7 @@ Run at the start of every work session to:
 
 Run before ending a session to:
 {{- if .UseBeads}}
-- Close beads tasks and update changelog
+- Close beads tasks, run `bd sync`, and update changelog
 {{- else}}
 - Update sprint backlog and update changelog
 {{- end}}
@@ -395,7 +395,7 @@ Run before ending a session to:
 {{if .UseBeads}}
 ## Beads Integration
 
-This project has **Beads** (`bd`) enabled for git-backed issue tracking. Beads was configured automatically when you scaffolded this project — no manual setup is needed. Tasks, bugs, and features are tracked in `.beads/issues.jsonl` alongside your code in git.
+This project has **Beads** (`bd`) enabled for git-backed issue tracking. Beads was configured automatically when you scaffolded this project — no manual setup is needed. Tasks, bugs, and features are tracked via beads alongside your code in git. See BEADS.md for the full CLI reference and recovery procedures.
 
 ### Why Beads?
 
@@ -412,21 +412,22 @@ Forge commands automatically integrate with beads:
 |---------|------------|---------------|
 | `/develop` | Tasks in sprint-backlog.md + `bd` issues | Tasks in sprint-backlog.md only |
 | `/test` | Bugs in bug-tracker.md + `bd` issues | Bugs in bug-tracker.md only |
-| `/delegate` | Plans from markdown + `bd ready` | Plans from markdown only |
-| `/status` | Reads FORGE.md + `bd list` | Reads FORGE.md only |
-| `/session-start` | Checks `bd ready`, suggests focus | Reviews sprint backlog, suggests focus |
-| `/session-end` | Closes `bd` tasks, updates changelog | Updates sprint backlog, updates changelog |
+| `/delegate` | Plans from markdown + `bd ready --json` | Plans from markdown only |
+| `/status` | Reads FORGE.md + `bd list --json` | Reads FORGE.md only |
+| `/session-start` | Checks `bd ready --json`, suggests focus | Reviews sprint backlog, suggests focus |
+| `/session-end` | Closes `bd` tasks, runs `bd sync`, updates changelog | Updates sprint backlog, updates changelog |
 
 The markdown artifacts in `forge/` remain the source of truth for structured documents (PRD, architecture, etc.). Beads handles the granular task-level tracking.
 
 ### Beads Commands Quick Reference
 
 ```bash
-bd ready                          # Show tasks ready to work on
-bd create "Task description" -p 1 # Create a priority-1 task
-bd update <id> --status in_progress  # Claim a task
+bd ready --json                   # Show tasks ready to work on
+bd create "Task description" -p 1 --json # Create a priority-1 task
+bd update <id> --claim            # Claim a task
 bd close <id> --reason "Done"     # Close a completed task
-bd list --status open             # Show all open issues
+bd list --status open --json      # Show all open issues
+bd sync                           # Persist beads changes
 ```
 
 > **Note:** Beads was configured when you scaffolded this project. To switch to markdown-only tracking, re-scaffold with `--no-beads`.

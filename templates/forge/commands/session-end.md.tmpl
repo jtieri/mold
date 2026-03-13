@@ -8,8 +8,8 @@ Run this before ending a work session to ensure clean handoff to the next sessio
 1. **Update task status:**
    - Close completed tasks: `bd close <id> --reason "what was done"`
    - Return in-progress tasks to open if not done: `bd update <id> --status open`
-   - Create issues for anything discovered but not addressed: `bd create "description" -p 2`
-   - Run `bd ready` to confirm the queue is clean
+   - Create issues for anything discovered but not addressed: `bd create "description" -p 2 --json`
+   - Run `bd ready --json` to confirm the queue is clean
 {{- else}}
 1. **Update task status:**
    - Update `forge/05-development/sprint-backlog.md` with current task status
@@ -22,7 +22,7 @@ Run this before ending a work session to ensure clean handoff to the next sessio
 
 3. **Commit work:**
 {{- if .UseBeads}}
-   - Stage all changed files (including `.beads/issues.jsonl`)
+   - Run `bd sync` to persist beads changes, then stage all changed files
 {{- else}}
    - Stage all changed files
 {{- end}}

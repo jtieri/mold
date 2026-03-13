@@ -11,7 +11,7 @@ Read all available artifacts to build a holistic view:
 - `forge/05-development/sprint-backlog.md` — Current development tasks (if in development)
 - `forge/06-testing/bug-tracker.md` — Outstanding bugs (if in testing)
 {{- if .UseBeads}}
-- Run `bd ready` and `bd list --status open` for the full task picture
+- Run `bd ready --json` and `bd list --status open --json` for the full task picture
 {{- end}}
 
 ## Your Role
@@ -53,8 +53,8 @@ Unlike the stage-specific commands, you operate across the entire lifecycle. You
 This project uses **Beads** (`bd`) for git-backed issue tracking.
 
 - When creating task breakdowns, also create `bd` issues for each task
-- When reviewing progress, cross-reference `bd list --status in_progress` with the sprint backlog
-- When planning daily work, show both the sprint backlog and `bd ready` output
+- When reviewing progress, cross-reference `bd list --status in_progress --json` with the sprint backlog
+- When planning daily work, show both the sprint backlog and `bd ready --json` output
 - Use `bd` as the single source of truth for task status; markdown files as the structured record
 {{else}}
 Use `forge/05-development/sprint-backlog.md` as the sole task tracker.

@@ -24,10 +24,10 @@ Before starting, read these files:
 {{if .UseBeads}}
 This project uses **Beads** (`bd`) for git-backed issue tracking.
 
-- Create tasks as beads issues: `bd create "Task: description" -p 1`
-- Claim work: `bd update <id> --status in_progress`
+- Create tasks as beads issues: `bd create "Task: description" -p 1 --json`
+- Claim work: `bd update <id> --claim`
 - Close completed work: `bd close <id> --reason "what was done"`
-- Always commit `.beads/issues.jsonl` with code changes
+- Run `bd sync` to persist beads changes before committing
 - Still update `forge/05-development/sprint-backlog.md` as the human-readable record
 - If `bd` is not installed, prompt the user to install it before proceeding
 {{else}}
@@ -59,7 +59,7 @@ Use `forge/05-development/sprint-backlog.md` exclusively for task tracking.
 ### Subsequent Runs (Continue Development)
 
 {{- if .UseBeads}}
-1. **Check sprint status** — read the sprint backlog and run `bd ready` to see what's in progress
+1. **Check sprint status** — read the sprint backlog and run `bd ready --json` to see what's in progress
 {{- else}}
 1. **Check sprint status** — read the sprint backlog to see what's in progress
 {{- end}}

@@ -36,7 +36,7 @@ func (k *ForgeKit) SetUseBeads(b bool) { k.useBeads = b }
 
 // Files returns the template files for the forge kit.
 func (k *ForgeKit) Files() []TemplateFile {
-	return []TemplateFile{
+	files := []TemplateFile{
 		// Root-level files
 		{SrcPath: "forge/CLAUDE.md.tmpl", DstPath: "CLAUDE.md", IsTemplate: true},
 		{SrcPath: "forge/ARCHITECTURE.md.tmpl", DstPath: "ARCHITECTURE.md", IsTemplate: true},
@@ -107,6 +107,14 @@ func (k *ForgeKit) Files() []TemplateFile {
 		{SrcPath: "forge/forge/08-post-launch/iteration-backlog.md", DstPath: "forge/08-post-launch/iteration-backlog.md", IsTemplate: false},
 		{SrcPath: "forge/forge/08-post-launch/metrics.md", DstPath: "forge/08-post-launch/metrics.md", IsTemplate: false},
 	}
+
+	if k.useBeads {
+		files = append(files, TemplateFile{
+			SrcPath: "beads/BEADS.md.tmpl", DstPath: "BEADS.md", IsTemplate: false,
+		})
+	}
+
+	return files
 }
 
 // FS returns the embedded template filesystem.

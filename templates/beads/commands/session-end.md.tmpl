@@ -3,7 +3,7 @@ Run this before ending a work session.
 1. Update all in-progress issues:
    - If complete: `bd close <id> --reason "what was done"`
    - If still in progress: `bd update <id> --status open` with a comment
-2. Create issues for anything discovered but not addressed: `bd create "..." -p 2`
-3. Run `bd ready` to confirm the queue is clean
-4. Commit `.beads/issues.jsonl` if not already committed
+2. Create issues for anything discovered but not addressed: `bd create "..." -p 2 --json`
+3. Run `bd sync` to persist all changes
+4. Run `bd ready --json` to confirm the queue is clean
 5. Output a one-paragraph summary of what was accomplished and what's next

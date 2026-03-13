@@ -42,13 +42,35 @@
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v bd >/dev/null 2>&1 && [ -d .beads ]; then bd prime 2>/dev/null || true; fi"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v bd >/dev/null 2>&1 && [ -d .beads ]; then bd sync 2>/dev/null || true; fi"
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -d .beads ]; then echo 'Beads ready:' && bd ready --json 2>/dev/null | head -5 || true; fi"
+            "command": "if command -v bd >/dev/null 2>&1 && [ -d .beads ]; then echo 'Beads ready:' && bd ready --json 2>/dev/null | head -5 || true; fi"
           }
         ]
       }
