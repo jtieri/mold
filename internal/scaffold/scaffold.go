@@ -86,6 +86,7 @@ func Run(ctx context.Context, opts ...Option) error {
 	now := time.Now()
 	data := &TemplateData{
 		ProjectName: o.ProjectName,
+		KitName:     o.Kit.Name(),
 		Author:      o.Author,
 		Description: o.Description,
 		TechStack:   o.TechStack,

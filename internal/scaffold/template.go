@@ -12,6 +12,7 @@ import (
 // TemplateData holds all variables available to templates during rendering.
 type TemplateData struct {
 	ProjectName string
+	KitName     string
 	Author      string
 	Description string
 	TechStack   string // "go", "rust", "next", "bare"
