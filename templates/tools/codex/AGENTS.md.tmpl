@@ -6,6 +6,37 @@
 ## Role
 You are an AI coding agent working on {{.ProjectName}}. Follow the conventions and commands below.
 
+{{if eq .KitName "forge"}}
+## Forge Workflow
+This project uses the `forge` product lifecycle. Treat the files under `forge/` as the source of truth for discovery and planning work.
+
+### Read First
+- Read `forge/FORGE.md` to identify the current stage and progress.
+- Read the current stage README and prior-stage artifacts before proposing or making changes.
+
+### Current Workflow
+1. Identify the current stage in `forge/FORGE.md`.
+2. Read the matching `forge/NN-stagename/README.md` guide and the artifacts from earlier stages.
+3. Perform the work for the current stage directly in the corresponding `forge/` files.
+4. Update `forge/FORGE.md` when a stage is complete and the next stage is ready.
+
+### If Current Stage Is 1 - Ideation
+- Read `forge/01-ideation/README.md`, `forge/01-ideation/ideas.md`, and `forge/01-ideation/screening.md`.
+- Help refine ideas, evaluate alternatives, and update the selected idea plus screening matrix.
+
+### If Current Stage Is 2 - Research
+- Read `forge/02-research/README.md` plus the Stage 1 artifacts.
+- Update `forge/02-research/market-analysis.md`, `forge/02-research/competitive-landscape.md`, and `forge/02-research/user-personas.md`.
+
+### How To Work Without Slash Commands
+- In Codex, there are no `/ideate` or `/research` slash commands. Perform the current stage workflow directly using the stage tracker, stage guide, and artifact files.
+- Later stages follow the same pattern: read the current stage guide, review prior artifacts, and update the stage outputs directly.
+
+### Definition Of Done Before Advancing
+- The current stage's core artifacts contain substantive updates, not placeholders.
+- `forge/FORGE.md` reflects the current status and next stage.
+{{end}}
+
 ## Tech Stack
 {{- if eq .TechStack "go"}}
 - **Language**: Go

@@ -385,14 +385,14 @@ func TestToolTemplateRenderingAllStacks(t *testing.T) {
 
 			// Verify all tool files rendered without template errors
 			toolFileChecks := map[string]string{
-				"AGENTS.md":                        "render-" + stack,
-				".cursorrules":                     "render-" + stack,
-				".clinerules":                      "render-" + stack,
-				".windsurfrules":                   "render-" + stack,
-				".github/copilot-instructions.md":  "render-" + stack,
-				".aider.conf.yml":                  "render-" + stack,
-				".aiderignore":                     "render-" + stack,
-				"GEMINI.md":                        "render-" + stack,
+				"AGENTS.md":                       "render-" + stack,
+				".cursorrules":                    "render-" + stack,
+				".clinerules":                     "render-" + stack,
+				".windsurfrules":                  "render-" + stack,
+				".github/copilot-instructions.md": "render-" + stack,
+				".aider.conf.yml":                 "render-" + stack,
+				".aiderignore":                    "render-" + stack,
+				"GEMINI.md":                       "render-" + stack,
 			}
 			for file, wantContent := range toolFileChecks {
 				content := readFile(t, filepath.Join(dir, file))
@@ -401,6 +401,66 @@ func TestToolTemplateRenderingAllStacks(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestCodexTemplateIncludesForgeWorkflowForForgeKit(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "forge-codex")
+	k := mustGetKit(t, "forge")
+
+	err := Run(context.Background(),
+		WithKit(k),
+		WithProjectName("forge-codex"),
+		WithProjectDir(dir),
+		WithAuthor("testauthor"),
+		WithTechStack("go"),
+		WithGitInit(false),
+		WithTools([]string{"codex"}),
+	)
+	if err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+
+	content := readFile(t, filepath.Join(dir, "AGENTS.md"))
+	for _, want := range []string{
+		"## Forge Workflow",
+		"forge/FORGE.md",
+		"forge/01-ideation/ideas.md",
+		"forge/02-research/market-analysis.md",
+		"How To Work Without Slash Commands",
+	} {
+		if !strings.Contains(content, want) {
+			t.Errorf("AGENTS.md missing forge codex guidance %q", want)
+		}
+	}
+}
+
+func TestCodexTemplateOmitsForgeWorkflowForOriginalKit(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "original-codex")
+	k := mustGetKit(t, "original")
+
+	err := Run(context.Background(),
+		WithKit(k),
+		WithProjectName("original-codex"),
+		WithProjectDir(dir),
+		WithAuthor("testauthor"),
+		WithTechStack("go"),
+		WithGitInit(false),
+		WithTools([]string{"codex"}),
+	)
+	if err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+
+	content := readFile(t, filepath.Join(dir, "AGENTS.md"))
+	for _, forbidden := range []string{
+		"## Forge Workflow",
+		"forge/FORGE.md",
+		"How To Work Without Slash Commands",
+	} {
+		if strings.Contains(content, forbidden) {
+			t.Errorf("AGENTS.md unexpectedly contained forge-only guidance %q", forbidden)
+		}
 	}
 }
 
